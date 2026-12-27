@@ -88,7 +88,9 @@ Decode p50 and p10 are per-stream rates (tokens after the first over first-to-la
 
 ### Quality and downstream evals
 
-End-to-end live-server **`sonde-llm kl`** against official `deepseek-ai/DeepSeek-V4.1-Flash-1214` (1,648 positions across `code`, `math`, `prose`, `structured`, top-20, measuring the actual served vLLM stack including `a4nx` + fused SM80 kernels + `fp8_ds_mla` KV cache; [KL report][kl-json]), alongside weight-only `fitq eval` (52,259 tokens, 6 domains, BF16 KV; [HF quant card](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ-3.0bpw)):
+End-to-end live-server **`sonde-llm kl`** against official `deepseek-ai/DeepSeek-V4.1-Flash-1214` (1,648 positions across `code`, `math`, `prose`, `structured`, top-20, measuring the actual served vLLM stack including `a4nx` + fused SM80 kernels + `fp8_ds_mla` KV cache; [KL report][kl-json]), alongside weight-only `fitq eval` (90,112 tokens, 8 domains, BF16 KV; [HF quant card](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw)):
+
+![Teacher-forced KL divergence of served FITQ 2.0 3.25 bpw Wave 6 against official DeepSeek-V4.1-Flash-1214: 0.0252 nats mean KL, 94.84% top-1 agreement, 0/1,001 high-confidence flips, +1.28% ΔPPL](docs/img/kl.png?v=2c12f707)
 
 | Checkpoint | Harness / KV | Forward KL | Top-1 | Code KL / Top-1 | GPU KV pool |
 | --- | --- | ---: | ---: | ---: | ---: |
