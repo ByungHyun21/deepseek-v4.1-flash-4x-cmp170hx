@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-24T06:43:21Z",
-  "served_as_of": "2026-12-24",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:1104601a5f3567c095e85064085c285afe1c887fcdea4623528553b0a36ad9ec",
+  "promoted_utc": "2026-12-27T18:28:05Z",
+  "served_as_of": "2026-12-27",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,7 +42,7 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4824651
+    "gpu_tokens": 4993865
   },
   "served_names": [
     "deepseek-v4.1-flash-1214",
@@ -174,7 +174,7 @@
     "DSV41_RANK_CHECK_EVERY": "500",
     "A4NX_HOOK": "/opt/a4nx-tp4/a4nx_tp4_hook.py",
     "A4NX_LIB_DIR": "/opt/a4nx-tp4/lib",
-    "A4NX_ACT": "i8",
+    "A4NX_ACT": "fitq2_w9_g5_d4_p5",
     "A4NX_I640_VARIANT": "t1c4",
     "A4NX_I512_VARIANT": "t2c4",
     "A4NX_I384_VARIANT": "t1c4",
@@ -248,7 +248,7 @@
     "VLLM_DSV41_PREFILL_CAND_COMPACT": "1",
     "VLLM_DSV41_ADAPTIVE_VERIFY_FORCE_FILE": "/run/dsv41-avcal/force",
     "VLLM_DSV41_ADAPTIVE_VERIFY_COSTS_DIR": "/var/lib/dsv41-avcal",
-    "VLLM_DSV41_AVCAL_PROFILE_KEY": "1935fe6c81edb96075009bb2f2f2038e93cd34c1e4d3cdb41dcb8314915fa090",
+    "VLLM_DSV41_AVCAL_PROFILE_KEY": "7ce1f337e33c0c6c50e361475d256623535dc78fb9c46f305d520d0a5c7ae5e3",
     "A4NX_SHARED_ROT1024": "1",
     "VLLM_DSV41_DEQUANT_K_ONE_PASS": "1",
     "VLLM_DSV41_MHC_OZAKI3": "1",
@@ -270,7 +270,14 @@
     "VLLM_DSV41_DENSE_MXFP8_MSPLIT": "1",
     "VLLM_DSV41_WO_A_CUDA": "1",
     "VLLM_DSV41_MXFP4_V2_W16": "1",
-    "VLLM_DSV41_TRUE_RING_INT8_MAX_ROWS": "256"
+    "VLLM_DSV41_TRUE_RING_INT8_MAX_ROWS": "256",
+    "A4NX_DEDUP_W13_SUH": "1",
+    "DSV41_CAND_TOPK_V2": "1",
+    "DSV41_INV_ROPE_INPLACE": "1",
+    "DO_NOT_TRACK": "1",
+    "VLLM_NO_USAGE_STATS": "1",
+    "VLLM_DO_NOT_TRACK": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1"
   },
   "command": [
     "/model-view",

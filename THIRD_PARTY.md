@@ -1,14 +1,14 @@
 # Third-party attribution and pins
 
-## Current 1214 10-split Wave 16 stack (2026-12-24)
+## Current 1214 FITQ 2.0 Option A Wave 6 stack (2026-12-27)
 
-The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:1104601a5f3567c095e85064085c285afe1c887fcdea4623528553b0a36ad9ec`) layers Waves 1–16 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
+The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91`) layers Waves 1–16 and FITQ 2.0 Option A Wave 6 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
 
 | Input | Revision and role | Licence |
 |---|---|---|
-| [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/8108c1f477ea07125394e8be834696f6f9b13cfe) | Official checkpoint (`8108c1f4` served and quantization source): non-routed weights, Engram tables, DSpark drafter, and 10 high-sensitivity MXFP4 routed expert layers (`L00–L03`, `L09`, `L24–L26`, `L28–L29`). | [DeepSeek MIT](licenses/DeepSeek-MIT.txt) |
-| [FITQ 1.0 SyAv 3.0 bpw pack](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ-3.0bpw/tree/b916952d26e625aa1e4d5b640fd4f80d0937148b) | Routed experts (`t3`, `rot_in=1024`, `model.fitq` SHA-256 `29d25450320eec702b5e39d417ff70cceb3676acf827a3e984d9eb8d7b288dc4`) for the remaining 30 layers (`L04–L08`, `L10–L23`, `L27`, `L30–L39`). | MIT |
-| [Morrowmake FITQ](https://github.com/Morrowmake/fitq/tree/6d336d2) | `fitq v1.0.5` quantizer, SyAv 3.0 bpw format, and SM80 FITQ kernel lineage (extended locally with zero-spill r2 `Codebook=5` and `K=128` prefill builds). | [Apache-2.0](licenses/Apache-2.0.txt) |
+| [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/8108c1f477ea07125394e8be834696f6f9b13cfe) | Official checkpoint (`8108c1f4` served and quantization source): non-routed weights, 203 GB MXFP8 Engram tables, and DSpark drafter. | [DeepSeek MIT](licenses/DeepSeek-MIT.txt) |
+| [FITQ 2.0 3.25 bpw Healed](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw) | Routed experts (`L00–L39`, adaptive `3.0–3.5 bpw`, Hessian-guided healing, `rot_in=1024`) across all 40 layers. | MIT |
+| [Morrowmake FITQ 2.0](https://github.com/Morrowmake/fitq) | `fitq 2.0.x` quantizer, FITQ 2.0 format, and SM80 FITQ kernel lineage (extended locally with zero-spill `fitq2_w9` `--use_fast_math` `W4T1_N64_SK2_mB7` / `W4T2_N128_mB7` decode and `kPairK` + `fine64` prefill builds). | [Apache-2.0](licenses/Apache-2.0.txt) |
 | [HalfVulpes Deepinfer-SM80](https://github.com/HalfVulpes/Deepinfer-SM80) | SM80 kernel and dispatch lineage integrated from Wave 1 onward (`det_align_v2`, `moe_prefill_split`, and SM80 sparse MLA / CuTe DSL sparse MLA ancestry). | [Apache-2.0](licenses/Apache-2.0.txt) |
 | [NEAR-AI cyber-abliterated LoRA v1](https://huggingface.co/NEAR-AI/DeepSeek-V4.1-Flash-1214-cyber-abliterated-lora-v1/tree/9947707210a139c610e923229c65fadac5a1698f) | Optional external rank-1 `wo_b` adapter (`L2–L32`, `0.83 MB`) mounted at runtime for the opt-in `-ablit` and `-ablit-fast` aliases; not redistributed here. | MIT |
 | [NVIDIA CUTLASS / CuTe DSL](https://github.com/NVIDIA/cutlass) | `nvidia-cutlass-dsl 4.8.0` compiler and runtime used by the Wave 9C–16 SM80 CuTe DSL sparse MLA decode (`v4_records`, `L2::128B` + `prefetch.global.L2`, fused `inv_rope`) and overlapped CuTe DSL mHC (`mhc_stream`) kernels. | BSD-3-Clause |

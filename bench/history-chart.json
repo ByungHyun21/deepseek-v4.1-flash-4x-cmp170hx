@@ -184,6 +184,12 @@
       "label": "Wave 16",
       "sha256": "sha256:a92d6da8089c623a86a0f0d275fb0e6aa26a314c2a39c9618796a0e01ea4376d",
       "kl_nats": 0.0244
+    },
+    {
+      "source": "2026-12-27-dsv41-1214-fitq2-w6/qualify.json",
+      "label": "FITQ2 W6",
+      "sha256": "sha256:c4c1a2920ede8363dc25a9a92c2322f945ba36f9a8669aaa0a9886a338bcd0e9",
+      "kl_nats": 0.0252
     }
   ],
   "allow_mixed_models": true,
