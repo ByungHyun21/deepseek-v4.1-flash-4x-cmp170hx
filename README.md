@@ -37,8 +37,8 @@ Measured on 2026-12-27 UTC at a `225 W` cap per card (`T=1.0`, `top_p=0.95`, thi
 Benchmarks bracket coding-agent throughput between a **floor** (uncached writing and reasoning prompts with mixed prefill and decode, where speculative acceptance is lowest) and a **ceiling** (65K cached-code prompts, where speculative acceptance peaks).
 
 <p align="center">
-  <img src="docs/img/decode.svg" alt="Decode throughput: aggregate output tok/s at 1, 4, 8 and 16 streams for floor, floor + long context, and cached code" width="49%" />
-  <img src="docs/img/prefill.svg" alt="Prefill and decode by context depth: appended prefill tok/s (top) and single-stream decode tok/s (bottom) from 4K to 752K tokens" width="49%" />
+  <img src="docs/img/decode.svg?v=bcc1824f" alt="Decode throughput: aggregate output tok/s at 1, 4, 8 and 16 streams for floor, floor + long context, and cached code" width="49%" />
+  <img src="docs/img/prefill.svg?v=7572dfaf" alt="Prefill and decode by context depth: appended prefill tok/s (top) and single-stream decode tok/s (bottom) from 4K to 752K tokens" width="49%" />
 </p>
 
 <!-- sonde-llm:numbers:start variant=base receipt=bench/results/2026-12-27-dsv41-1214-fitq2-w6/qualify.json -->
@@ -164,7 +164,7 @@ Every change to the stack and the box, newest first ([Dockerfile](Dockerfile) ·
 
 ## Progression across served configurations
 
-![DeepSeek serving history from November 16 to December 27, with decode at 1, 4, 8 and 16 streams, time to first token, prefill, GPU KV capacity and KL](docs/img/release-history.svg)
+![DeepSeek serving history from November 16 to December 27, with decode at 1, 4, 8 and 16 streams, time to first token, prefill, GPU KV capacity and KL](docs/img/release-history.svg?v=25e6274b)
 
 Hollow dashed points are legacy cached-code summaries (64K+8K, mean per-stream decode, cold prefill). Two gaps are estimated and flagged in their JSON descriptions: `r18b` c8 TTFT p99 (`~24.3 s`) and `Front-tail` cold 64K prefill (`~5,490 tok/s`); `r7f` cold 8K prefill (`3,680 tok/s`) and KV pool (`1.59M`) come from identical `r7e` kernels. Solid points (Dec 7–27) are fresh-prompt qualification receipts (`T=1.0, top_p=0.95` from Dec 27 onward). [Wide PNG](docs/img/release-history-wide.png) · [Wide SVG](docs/img/release-history-wide.svg) · [Chart inputs](bench/history-chart.json)
 
