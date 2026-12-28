@@ -11,7 +11,7 @@
 The published Linux amd64 GHCR image contains the complete FITQ 2.0 Option A Wave 6 runtime (vLLM 0.34.0 + SM80 Wave 1–16 kernels, FITQ 2.0 zero-spill `fitq2_w9` SM80 kernels, zero-`gpu_memset` L20 candidate top-k v2, in-place BF16 `inv_rope`, CuTe DSL `4.8.0`, 1-launch SM80 CUDA `wo_a`, BAR1 P2P IPC AllGather V2, true-ring INT8 V5a `M=16..256`, and `dsv41_ablit_r7` LoRA plugins):
 
 ```sh
-docker pull ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91
+docker pull ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:9d1b1915f240147b5e195f8bd1ab744017971f24ad16b964bad13f5808321ba7
 ```
 
 ## 2. Download the 1214 FITQ 2.0 model inputs
@@ -36,7 +36,7 @@ The current served checkpoint combines two MIT-licensed Hugging Face repositorie
 
 Be explicit about what the checked-in build/assembly scripts target today:
 
-- **`Dockerfile` and `scripts/publish-image.sh`** reproduce the **December 2–11 `vLLM 0.34.0` + SM80 base image** (`1017` A4NX + bounded 48-row indexer + serving profile). Subsequent Wave 1–16 and FITQ 2.0 Option A Wave 6 kernels were layered as thin release images directly onto that qualified base and published to GHCR by digest (`sha256:ba81f6da…`).
+- **`Dockerfile` and `scripts/publish-image.sh`** reproduce the **December 2–11 `vLLM 0.34.0` + SM80 base image** (`1017` A4NX + bounded 48-row indexer + serving profile). Subsequent Wave 1–16 and FITQ 2.0 Option A Wave 8 kernels were layered as thin release images directly onto that qualified base and published to GHCR by digest (`sha256:9d1b1915…`).
 - **`scripts/prepare-model.sh` (`assemble_front_tail.py`) and `scripts/serve.py` (`config/front-tail-model/shards.json`)** still target the earlier December 2 `1017` `24 MXFP4 + 16 A4NX` shard inventory; for the current `1214` FITQ 2.0 Option A Wave 6 stack, pull the digest-pinned GHCR image above and use the settings exported in [config/served.json](../config/served.json).
 
 For the historical December 2–11 source-build instructions:

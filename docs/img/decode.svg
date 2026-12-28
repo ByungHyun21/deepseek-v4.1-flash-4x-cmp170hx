@@ -1,9 +1,9 @@
-<svg data-sonde-llm-build="d2726af" data-sonde-llm-receipt="sha256:c4c1a2920ede8363dc25a9a92c2322f945ba36f9a8669aaa0a9886a338bcd0e9" font-family="system-ui, -apple-system, &apos;Segoe UI&apos;, &apos;DejaVu Sans&apos;, sans-serif" height="800" role="img" viewBox="0 0 625 625" width="800" xmlns="http://www.w3.org/2000/svg">
+<svg data-sonde-llm-build="0c3b2c8-dirty" data-sonde-llm-receipt="sha256:eafb134ff9c834c71cbeba70c2cb57921536e948ff2d30444b935e2d8e9da57d" font-family="system-ui, -apple-system, &apos;Segoe UI&apos;, &apos;DejaVu Sans&apos;, sans-serif" height="800" role="img" viewBox="0 0 625 625" width="800" xmlns="http://www.w3.org/2000/svg">
 <title>Decode throughput: deepseek-v4.1-flash-4x-cmp170hx</title>
 <rect fill="#141b26" height="624" rx="10" ry="10" stroke="#40516a" stroke-opacity="0.4" width="624" x="0.5" y="0.5"/>
 <text fill="#f0f3f6" font-size="16" font-weight="600" x="24" y="34">Decode throughput</text>
 <text fill="#b3bfcc" font-size="12.5" x="24" y="54">Aggregate output tok/s by concurrent streams</text>
-<text fill="#b3bfcc" font-size="11" x="24" y="609">deepseek-v4.1-flash-4x-cmp170hx · deepseek-v4.1-flash-1214 · qualify mode · measured 2026-12-27</text>
+<text fill="#b3bfcc" font-size="11" x="24" y="609">deepseek-v4.1-flash-4x-cmp170hx · deepseek-v4.1-flash-1214 · qualify mode · measured 2026-12-28</text>
 <line stroke="#3d9bff" stroke-linecap="round" stroke-width="2" x1="24" x2="40" y1="80" y2="80"/>
 <circle cx="32" cy="80" fill="#3d9bff" r="3.5"/>
 <text fill="#b3bfcc" font-size="12" x="46" y="84">Floor</text>
@@ -29,56 +29,55 @@
 <text fill="#b3bfcc" font-size="11" text-anchor="middle" x="396.2" y="573">8</text>
 <text fill="#b3bfcc" font-size="11" text-anchor="middle" x="535.1" y="573">16</text>
 <text fill="#b3bfcc" font-size="11" text-anchor="middle" x="326.8" y="589">Concurrent streams</text>
-<path d="M118.4,489.3 L257.3,424.3 L396.2,382.7 L535.1,335.3 L535.1,346.1 L396.2,391.2 L257.3,430.7 L118.4,492.6 z" fill="#3d9bff" fill-opacity="0.22"/>
-<path d="M118.4,489.3 L257.3,424.3 L396.2,382.7 L535.1,335.3" fill="none" stroke="#3d9bff" stroke-opacity="0.45" stroke-width="0.8"/>
-<path d="M118.4,492.6 L257.3,430.7 L396.2,391.2 L535.1,346.1" fill="none" stroke="#3d9bff" stroke-opacity="0.45" stroke-width="0.8"/>
-<path d="M118.4,460.5 L535.1,155.6 L535.1,175.2 L118.4,465.2 z" fill="#ff7a2f" fill-opacity="0.22"/>
-<path d="M118.4,460.5 L535.1,155.6" fill="none" stroke="#ff7a2f" stroke-opacity="0.45" stroke-width="0.8"/>
-<path d="M118.4,465.2 L535.1,175.2" fill="none" stroke="#ff7a2f" stroke-opacity="0.45" stroke-width="0.8"/>
-<line stroke="#00c79a" stroke-linecap="round" stroke-opacity="0.65" stroke-width="1.6" x1="535.1" x2="535.1" y1="358.2" y2="348"/>
-<line stroke="#00c79a" stroke-opacity="0.65" stroke-width="1.2" x1="531.1" x2="539.1" y1="348" y2="348"/>
-<line stroke="#00c79a" stroke-opacity="0.65" stroke-width="1.2" x1="531.1" x2="539.1" y1="358.2" y2="358.2"/>
-<path d="M118.4,491 L257.3,427.5 L396.2,387 L535.1,340.7" fill="none" stroke="#3d9bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-<path d="M118.4,462.8 L535.1,165.4" fill="none" stroke="#ff7a2f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<path d="M118.4,490.1 L257.3,422.4 L396.2,370.4 L535.1,323.9 L535.1,335.3 L396.2,379.5 L257.3,429 L118.4,493.4 z" fill="#3d9bff" fill-opacity="0.22"/>
+<path d="M118.4,490.1 L257.3,422.4 L396.2,370.4 L535.1,323.9" fill="none" stroke="#3d9bff" stroke-opacity="0.45" stroke-width="0.8"/>
+<path d="M118.4,493.4 L257.3,429 L396.2,379.5 L535.1,335.3" fill="none" stroke="#3d9bff" stroke-opacity="0.45" stroke-width="0.8"/>
+<path d="M118.4,454.6 L535.1,150.3 L535.1,170.1 L118.4,459.6 z" fill="#ff7a2f" fill-opacity="0.22"/>
+<path d="M118.4,454.6 L535.1,150.3" fill="none" stroke="#ff7a2f" stroke-opacity="0.45" stroke-width="0.8"/>
+<path d="M118.4,459.6 L535.1,170.1" fill="none" stroke="#ff7a2f" stroke-opacity="0.45" stroke-width="0.8"/>
+<line stroke="#00c79a" stroke-linecap="round" stroke-opacity="0.65" stroke-width="1.6" x1="535.1" x2="535.1" y1="348.5" y2="337.8"/>
+<line stroke="#00c79a" stroke-opacity="0.65" stroke-width="1.2" x1="531.1" x2="539.1" y1="337.8" y2="337.8"/>
+<line stroke="#00c79a" stroke-opacity="0.65" stroke-width="1.2" x1="531.1" x2="539.1" y1="348.5" y2="348.5"/>
+<path d="M118.4,491.8 L257.3,425.7 L396.2,374.9 L535.1,329.6" fill="none" stroke="#3d9bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+<path d="M118.4,457.1 L535.1,160.2" fill="none" stroke="#ff7a2f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
 <g>
-<title>Floor · 1 stream: 228.7 tok/s decode aggregate (234.8 tok/s per stream)</title>
-<circle cx="118.4" cy="491" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="118.4" cy="491" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Floor · 1 stream: 226.0 tok/s decode aggregate (226.1 tok/s per stream)</title>
+<circle cx="118.4" cy="491.8" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="118.4" cy="491.8" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Floor · 4 streams: 448.6 tok/s decode aggregate (111.8 tok/s per stream)</title>
-<circle cx="257.3" cy="427.5" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="257.3" cy="427.5" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Floor · 4 streams: 454.8 tok/s decode aggregate (116.0 tok/s per stream)</title>
+<circle cx="257.3" cy="425.7" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="257.3" cy="425.7" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Floor · 8 streams: 589.0 tok/s decode aggregate (74.5 tok/s per stream)</title>
-<circle cx="396.2" cy="387" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="396.2" cy="387" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Floor · 8 streams: 630.7 tok/s decode aggregate (78.3 tok/s per stream)</title>
+<circle cx="396.2" cy="374.9" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="396.2" cy="374.9" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Floor · 16 streams: 749.2 tok/s decode aggregate (47.0 tok/s per stream)</title>
-<circle cx="535.1" cy="340.7" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="535.1" cy="340.7" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Floor · 16 streams: 787.7 tok/s decode aggregate (50.0 tok/s per stream)</title>
+<circle cx="535.1" cy="329.6" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="535.1" cy="329.6" fill="#3d9bff" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Ceiling · 1 stream: 326.3 tok/s decode aggregate (326.3 tok/s per stream)</title>
-<circle cx="118.4" cy="462.8" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="118.4" cy="462.8" fill="#ff7a2f" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Ceiling · 1 stream: 346.1 tok/s decode aggregate (346.1 tok/s per stream)</title>
+<circle cx="118.4" cy="457.1" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="118.4" cy="457.1" fill="#ff7a2f" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Ceiling · 16 streams: 1,356.5 tok/s decode aggregate (84.6 tok/s per stream)</title>
-<circle cx="535.1" cy="165.4" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="535.1" cy="165.4" fill="#ff7a2f" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Ceiling · 16 streams: 1,374.7 tok/s decode aggregate (85.5 tok/s per stream)</title>
+<circle cx="535.1" cy="160.2" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="535.1" cy="160.2" fill="#ff7a2f" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
 <g>
-<title>Floor + long context · 16 streams: 706.5 tok/s decode aggregate (44.8 tok/s per stream) · long prompt 388,686 tokens (39.7 tok/s long stream)</title>
-<circle cx="535.1" cy="353.1" fill="#000000" fill-opacity="0" r="12"/>
-<circle cx="535.1" cy="353.1" fill="#00c79a" r="4" stroke="#141b26" stroke-width="2"/>
+<title>Floor + long context · 16 streams: 741.0 tok/s decode aggregate (47.2 tok/s per stream) · long prompt 392,933 tokens (41.1 tok/s long stream)</title>
+<circle cx="535.1" cy="343.1" fill="#000000" fill-opacity="0" r="12"/>
+<circle cx="535.1" cy="343.1" fill="#00c79a" r="4" stroke="#141b26" stroke-width="2"/>
 </g>
-<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="end" x="109.4" y="495">228.7</text>
-<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="end" x="109.4" y="466.8">326.3</text>
-<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="552.1" y="344.7">749.2</text>
-<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="552.1" y="169.4">1,356.5</text>
-<line stroke="#b3bfcc" stroke-width="1" x1="541.1" x2="549.1" y1="353.1" y2="354.7"/>
-<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="552.1" y="358.7">706.5</text>
+<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="end" x="109.4" y="495.8">226.0</text>
+<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="end" x="109.4" y="461.1">346.1</text>
+<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="544.1" y="333.6">787.7</text>
+<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="544.1" y="164.2">1,374.7</text>
+<text fill="#f0f3f6" font-size="11.5" paint-order="stroke" stroke="#141b26" stroke-linejoin="round" stroke-width="3" text-anchor="start" x="544.1" y="347.6">741.0</text>
 </svg>

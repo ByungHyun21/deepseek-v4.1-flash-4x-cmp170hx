@@ -191,6 +191,12 @@
       "sha256": "sha256:c4c1a2920ede8363dc25a9a92c2322f945ba36f9a8669aaa0a9886a338bcd0e9",
       "floor_method": "Fresh prompts · T=1.0, p=0.95",
       "kl_nats": 0.0252
+    },
+    {
+      "source": "2026-12-28-dsv41-1214-fitq2-w8/qualify.json",
+      "label": "FITQ2 W8",
+      "sha256": "sha256:eafb134ff9c834c71cbeba70c2cb57921536e948ff2d30444b935e2d8e9da57d",
+      "kl_nats": 0.0252
     }
   ],
   "allow_mixed_models": true,

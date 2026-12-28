@@ -2,7 +2,7 @@
 
 ## Current 1214 FITQ 2.0 Option A Wave 6 stack (2026-12-27)
 
-The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91`) layers Waves 1–16 and FITQ 2.0 Option A Wave 6 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
+The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:9d1b1915f240147b5e195f8bd1ab744017971f24ad16b964bad13f5808321ba7`) layers Waves 1–16 and FITQ 2.0 Option A Wave 8 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
 
 | Input | Revision and role | Licence |
 |---|---|---|

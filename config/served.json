@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-27T18:28:05Z",
-  "served_as_of": "2026-12-27",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91",
+  "promoted_utc": "2026-12-28T03:14:31Z",
+  "served_as_of": "2026-12-28",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:9d1b1915f240147b5e195f8bd1ab744017971f24ad16b964bad13f5808321ba7",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,7 +42,7 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4993865
+    "gpu_tokens": 4994466
   },
   "served_names": [
     "deepseek-v4.1-flash-1214",
@@ -248,7 +248,7 @@
     "VLLM_DSV41_PREFILL_CAND_COMPACT": "1",
     "VLLM_DSV41_ADAPTIVE_VERIFY_FORCE_FILE": "/run/dsv41-avcal/force",
     "VLLM_DSV41_ADAPTIVE_VERIFY_COSTS_DIR": "/var/lib/dsv41-avcal",
-    "VLLM_DSV41_AVCAL_PROFILE_KEY": "7ce1f337e33c0c6c50e361475d256623535dc78fb9c46f305d520d0a5c7ae5e3",
+    "VLLM_DSV41_AVCAL_PROFILE_KEY": "b6db6e9061660b29a9c1220d630c3be647dbe60626fd51ce16d1ebe7de533d9b",
     "A4NX_SHARED_ROT1024": "1",
     "VLLM_DSV41_DEQUANT_K_ONE_PASS": "1",
     "VLLM_DSV41_MHC_OZAKI3": "1",
@@ -277,7 +277,13 @@
     "DO_NOT_TRACK": "1",
     "VLLM_NO_USAGE_STATS": "1",
     "VLLM_DO_NOT_TRACK": "1",
-    "HF_HUB_DISABLE_TELEMETRY": "1"
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "DSV41_SAMPLED_RADIX_CUDA": "1",
+    "VLLM_DSV41_DENSE_MXFP8_W7_FLAG": "1",
+    "DSV41_ENGRAM_CHAIN_L1_L14": "1",
+    "DSV41_ENGRAM_PRE_EMBED": "0",
+    "DSV41_EG_WARM_SCALES_L1": "1",
+    "DSV41_INDEXER_FP8_ALU": "1"
   },
   "command": [
     "/model-view",
