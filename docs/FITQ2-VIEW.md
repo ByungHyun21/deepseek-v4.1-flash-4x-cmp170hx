@@ -18,7 +18,7 @@ consumes the EXL3-style container that the TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hoo
 | HF repository (`fitq_manifest.json` records) | Container in the view |
 | --- | --- |
 | `layers.L.ffn.experts.M.gate_up.streams` `U32 [320, 288, W]`, `…down.streams` `U32 [144, 320, W]` | `…experts.M.w1.trellis` / `w3.trellis` `I16 [320, 144, 2W]` (gate/up tiles split), `w2.trellis` `I16 [144, 320, 2W]` |
-| `s_row` `F32 [n]`, `out_signs` `U32 [n/32]` | `wN.svh` `F32 [n]` = `s_row * out_signs` |
+| `s_row` `F32 [n]`, `out_signs` `U32 [n/32]`, record `unit` | `wN.svh` `F32 [n]` = `unit * s_row * out_signs`. The Wave 10 FITQ 2.0 kernels scale the decoded `q - centre` by `svh` only, so the record's `unit` must travel in `svh`; without it the layer output is ~`1/(u_gate u_up u_down)` (≈275× for layer 0) too large and the kernels' SwiGLU clamp at 10 saturates every expert |
 | `LL.in.ffn.experts.gate_up.signs` (per layer), `LL.in.ffn.experts.M.down.signs` (per expert), `U32 [k/32]` | `w1/w3.suh` `F16 [5120]`, `w2.suh` `F16 [2304]` = `±1` from the sign bits |
 | per-tensor code `fq1p5…fq4` | `wN.a4nx` `I32 []` = `0x46495432` ("FIT2", `exl3._FITQ2_MARKER` 1179210802 in the Wave 10 image); the image's hook maps `2W` → code id (24/28/32/40/48/56/64 int16 words, `FITQ2_WORDS_TO_CODE_ID`) |
 

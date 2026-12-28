@@ -14,7 +14,7 @@ TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hook.py`) checks per expert linear:
     w1|w2|w3.trellis  I16 [k/16, n/16, 2W]   FITQ 2.0 `streams` reinterpreted
                                              (W = U32 words per 16x16 tile)
     w1|w2|w3.suh      F16 [k]                input sign vector (bit 1 = -1), pure +-1
-    w1|w2|w3.svh      F32 [n]                s_row * out_signs
+    w1|w2|w3.svh      F32 [n]                unit * s_row * out_signs (the kernel applies no unit itself)
     w1|w2|w3.a4nx     I32 []                 marker 0x46495432 ("FIT2", == exl3._FITQ2_MARKER 1179210802)
 
 Math check (FORMAT.md `U = blockdiag(H/ sqrt(b)) diag(s_in)`, `W = diag(s_out) H W~ H diag(s_in)`
@@ -94,8 +94,13 @@ def suh_f16(sign_raw: bytes, k: int) -> bytes:
     return bytes(out)
 
 
-def svh_f32(s_row: bytes, sign_raw: bytes, offset: int, n: int) -> bytes:
-    """s_row[offset:offset+n] with the sign bit flipped where out_signs bit is 1."""
+def svh_f32(s_row: bytes, sign_raw: bytes, offset: int, n: int, unit: float) -> bytes:
+    """unit * s_row[offset:offset+n], sign bit flipped where the out_signs bit is 1.
+
+    The FITQ 2.0 kernels decode a tile to `q - centre` and scale the output by svh only; the
+    record's `unit` (w_tilde = (q - centre) * unit * s_row) has to travel in svh. Verified
+    against the reference decoder: cosine 0.9999 with unit, ~1/(u_gu^2 u_dn) without.
+    """
     words = sign_words(sign_raw, offset + n)
     out = bytearray(s_row[4 * offset:4 * (offset + n)])
     if len(out) != 4 * n:
@@ -103,7 +108,7 @@ def svh_f32(s_row: bytes, sign_raw: bytes, offset: int, n: int) -> bytes:
     for i in range(offset, offset + n):
         if (words[i >> 5] >> (i & 31)) & 1:
             out[4 * (i - offset) + 3] ^= 0x80
-    return bytes(out)
+    return struct.pack(f"<{n}f", *(v * unit for v in struct.unpack(f"<{n}f", out)))
 
 
 def split_gate_up(raw: bytes, w_bytes: int) -> tuple[bytes, bytes]:
@@ -187,7 +192,7 @@ class Sources:
 
 
 def convert_layer(layer: int, weight_map: dict, sources: Sources, tables: dict[str, bytes],
-                  manifest_codes: dict, out_dir: Path) -> dict:
+                  manifest_codes: dict, manifest_units: dict, out_dir: Path) -> dict:
     """One output shard per layer: 384 experts x (w1, w2, w3) x (trellis, suh, svh, a4nx)."""
     tensors, h_in, h_out = [], hashlib.sha256(), hashlib.sha256()
     bpw_sum, code_hist = 0.0, defaultdict(int)
@@ -232,15 +237,15 @@ def convert_layer(layer: int, weight_map: dict, sources: Sources, tables: dict[s
         tensors += [
             (f"{p}.w1.a4nx", "I32", [], marker),
             (f"{p}.w1.suh", "F16", [HIDDEN], gate_suh),
-            (f"{p}.w1.svh", "F32", [INTER], svh_f32(gu_row, gu_sg, 0, INTER)),
+            (f"{p}.w1.svh", "F32", [INTER], svh_f32(gu_row, gu_sg, 0, INTER, manifest_units[f"{p}.gate_up"])),
             (f"{p}.w1.trellis", "I16", [HIDDEN // 16, INTER // 16, two_wg], gate_t),
             (f"{p}.w2.a4nx", "I32", [], marker),
             (f"{p}.w2.suh", "F16", [INTER], down_suh),
-            (f"{p}.w2.svh", "F32", [HIDDEN], svh_f32(dn_row, dn_sg, 0, HIDDEN)),
+            (f"{p}.w2.svh", "F32", [HIDDEN], svh_f32(dn_row, dn_sg, 0, HIDDEN, manifest_units[f"{p}.down"])),
             (f"{p}.w2.trellis", "I16", [INTER // 16, HIDDEN // 16, two_wd], dn),
             (f"{p}.w3.a4nx", "I32", [], marker),
             (f"{p}.w3.suh", "F16", [HIDDEN], gate_suh),
-            (f"{p}.w3.svh", "F32", [INTER], svh_f32(gu_row, gu_sg, INTER, INTER)),
+            (f"{p}.w3.svh", "F32", [INTER], svh_f32(gu_row, gu_sg, INTER, INTER, manifest_units[f"{p}.gate_up"])),
             (f"{p}.w3.trellis", "I16", [HIDDEN // 16, INTER // 16, two_wg], up_t),
         ]
         bpw_sum += (len(gate_t) + len(up_t) + len(dn)) * 8 / (3 * INTER * HIDDEN)
@@ -263,6 +268,7 @@ def phase_experts(args) -> None:
     weight_map = json.loads((fitq2 / INDEX).read_text())["weight_map"]
     manifest = json.loads((fitq2 / "fitq_manifest.json").read_text())
     manifest_codes = {k: v["code"] for k, v in manifest["tensors"].items() if v.get("kind") == "packed"}
+    manifest_units = {k: v["unit"] for k, v in manifest["tensors"].items() if v.get("kind") == "packed"}
     manifest_n = {k: v["n"] for k, v in manifest["tensors"].items() if v.get("kind") == "signs"}
     layers = [int(x) for x in args.layers.split(",")] if args.layers else list(range(40))
     if args.limit:
@@ -279,7 +285,7 @@ def phase_experts(args) -> None:
     try:
         for n, layer in enumerate(layers, 1):
             t = time.time()
-            r = convert_layer(layer, weight_map, sources, tables, manifest_codes, out)
+            r = convert_layer(layer, weight_map, sources, tables, manifest_codes, manifest_units, out)
             for name in read_header(out / r["shard"])[0]:
                 if name != "__metadata__":
                     weight_out[name] = r["shard"]
