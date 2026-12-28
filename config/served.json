@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-28T03:14:31Z",
+  "promoted_utc": "2026-12-28T12:31:03Z",
   "served_as_of": "2026-12-28",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:9d1b1915f240147b5e195f8bd1ab744017971f24ad16b964bad13f5808321ba7",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e2f1d2fdaf0e1906a8e696067663d3d4fdcfd80ee84234dffa51c73f3",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,7 +42,7 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4994466
+    "gpu_tokens": 4981366
   },
   "served_names": [
     "deepseek-v4.1-flash-1214",
@@ -140,7 +140,7 @@
     "PYTHONDONTWRITEBYTECODE": "1",
     "DSV41_EG_DEQUANT": "1",
     "DSV41_EG_PREFETCH": "1",
-    "DSV41_EG_ROW_CACHE_MB": "16",
+    "DSV41_EG_ROW_CACHE_MB": "512",
     "DSV41_ROW_STORE_SO": "/opt/dsv41-engram-gap/librow_store.so",
     "VLLM_SM80_SPARSE_DECODE": "1",
     "VLLM_DSV41_MOE_ROW_MASK": "/opt/dsv41-calibrated-depth.json",
@@ -174,7 +174,7 @@
     "DSV41_RANK_CHECK_EVERY": "500",
     "A4NX_HOOK": "/opt/a4nx-tp4/a4nx_tp4_hook.py",
     "A4NX_LIB_DIR": "/opt/a4nx-tp4/lib",
-    "A4NX_ACT": "fitq2_w9_g5_d4_p5",
+    "A4NX_ACT": "fitq2_w9_g5_d4_p6",
     "A4NX_I640_VARIANT": "t1c4",
     "A4NX_I512_VARIANT": "t2c4",
     "A4NX_I384_VARIANT": "t1c4",
@@ -283,7 +283,14 @@
     "DSV41_ENGRAM_CHAIN_L1_L14": "1",
     "DSV41_ENGRAM_PRE_EMBED": "0",
     "DSV41_EG_WARM_SCALES_L1": "1",
-    "DSV41_INDEXER_FP8_ALU": "1"
+    "DSV41_INDEXER_FP8_ALU": "1",
+    "DSV41_PREFILL_SPARSE_V3": "2",
+    "DSV41_MHC_FAST": "1",
+    "DSV41_MHC_FAST_SLICE": "256",
+    "DSV41_MHC_FAST_INPLACE": "1",
+    "DSV41_MHC_PREFILL_CUTE": "1",
+    "VLLM_DSV41_TRUE_RING_INT8_CHUNKED_MAX_ROWS": "1024",
+    "VLLM_DSV41_P2P_ALLGATHER_CHUNKED_MAX_BYTES": "524288"
   },
   "command": [
     "/model-view",

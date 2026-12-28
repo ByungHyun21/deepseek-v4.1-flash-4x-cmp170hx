@@ -1,0 +1,296 @@
+{
+  "schema": "sonde-llm/kl-compare/v1",
+  "need": "N12",
+  "status": "PASS",
+  "reference_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "reference_label": "1214-official-mxfp4-ref",
+  "candidate_model": "deepseek-v4.1-flash-1214",
+  "candidate_label": "1214-fitq2-opta-w10",
+  "candidate_image_digest": "sha256:77914f2e2f1d2fdaf0e1906a8e696067663d3d4fdcfd80ee84234dffa51c73f3",
+  "reference_producer": {
+    "engine": "fitq-arch-layer-stream",
+    "engine_version": "1.0.5",
+    "execution": "prompt_logprobs",
+    "checkpoint": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+  },
+  "candidate_producer": {
+    "engine": "vllm",
+    "engine_version": "0.34.0",
+    "execution": "prompt_logprobs"
+  },
+  "corpus_sha256": "sha256:334bf9ebe0c374ad19789e1167e01401deaf2681a1d50b29df594709c645e9d2",
+  "methods": [
+    "prompt_logprobs",
+    "prompt_logprobs"
+  ],
+  "top_logprobs": 20,
+  "matched_by": "token_id",
+  "positions": 1648,
+  "uncovered": 0,
+  "mean_kl": 0.025110363776456215,
+  "p95_kl": 0.1076557315363684,
+  "max_kl": 2.8112154253082955,
+  "top1_agreement": 0.9496359223300971,
+  "top5_agreement": 0.903276699029116,
+  "high_conf_positions": 1001,
+  "high_conf_flips": 0,
+  "high_conf_flip_rate": 0.0,
+  "reference_ppl": 2.3766795424084535,
+  "candidate_ppl": 2.3850150434757453,
+  "delta_ppl_pct": 0.3507204449971797,
+  "mean_abs_delta_logprob": 0.12420495446218532,
+  "delta_positions": 1648,
+  "categories": [
+    {
+      "category": "code",
+      "positions": 551,
+      "mean_kl": 0.01213641065428251,
+      "top1_agreement": 0.9709618874773139,
+      "high_conf_positions": 435,
+      "high_conf_flips": 0
+    },
+    {
+      "category": "math",
+      "positions": 380,
+      "mean_kl": 0.026113085083936973,
+      "top1_agreement": 0.9473684210526315,
+      "high_conf_positions": 214,
+      "high_conf_flips": 0
+    },
+    {
+      "category": "prose",
+      "positions": 303,
+      "mean_kl": 0.053379743021315096,
+      "top1_agreement": 0.8943894389438944,
+      "high_conf_positions": 73,
+      "high_conf_flips": 0
+    },
+    {
+      "category": "structured",
+      "positions": 414,
+      "mean_kl": 0.02076734967569005,
+      "top1_agreement": 0.9637681159420289,
+      "high_conf_positions": 279,
+      "high_conf_flips": 0
+    }
+  ],
+  "position_buckets": [
+    {
+      "bucket": "pos 1..5",
+      "positions": 40,
+      "mean_kl": 0.3684260301666918,
+      "max_kl": 2.8112154253082955,
+      "top1_agreement": 0.7
+    },
+    {
+      "bucket": "pos 6..15",
+      "positions": 80,
+      "mean_kl": 0.0748304279828394,
+      "max_kl": 0.38388038701610117,
+      "top1_agreement": 0.825
+    },
+    {
+      "bucket": "pos 16..50",
+      "positions": 280,
+      "mean_kl": 0.033915659225768016,
+      "max_kl": 0.4595365229250842,
+      "top1_agreement": 0.9285714285714286
+    },
+    {
+      "bucket": "pos 51+",
+      "positions": 1248,
+      "mean_kl": 0.008943925861450324,
+      "max_kl": 0.20024076693886608,
+      "top1_agreement": 0.9703525641025641
+    }
+  ],
+  "worst": [
+    {
+      "item": "prose-story",
+      "category": "prose",
+      "position": 4,
+      "kl": 2.8112154253082955,
+      "token": " kept",
+      "context": " lighthouse keeper had",
+      "reference_top": [
+        {
+          "token": " climbed",
+          "prob": 0.758
+        },
+        {
+          "token": " a",
+          "prob": 0.115
+        },
+        {
+          "token": " recorded",
+          "prob": 0.047
+        }
+      ],
+      "candidate_top": [
+        {
+          "token": " a",
+          "prob": 0.536
+        },
+        {
+          "token": " to",
+          "prob": 0.093
+        },
+        {
+          "token": " ...",
+          "prob": 0.056
+        }
+      ]
+    },
+    {
+      "item": "prose-story",
+      "category": "prose",
+      "position": 3,
+      "kl": 1.7712774682448622,
+      "token": " had",
+      "context": " lighthouse keeper",
+      "reference_top": [
+        {
+          "token": " carefully",
+          "prob": 0.421
+        },
+        {
+          "token": " lives",
+          "prob": 0.073
+        },
+        {
+          "token": " maintains",
+          "prob": 0.067
+        }
+      ],
+      "candidate_top": [
+        {
+          "token": "'s",
+          "prob": 0.38
+        },
+        {
+          "token": " is",
+          "prob": 0.085
+        },
+        {
+          "token": " was",
+          "prob": 0.075
+        }
+      ]
+    },
+    {
+      "item": "math-rates",
+      "category": "math",
+      "position": 1,
+      "kl": 0.9188842583566827,
+      "token": ":",
+      "context": "",
+      "reference_top": [
+        {
+          "token": "Problem",
+          "prob": 0.283
+        },
+        {
+          "token": "\n\n",
+          "prob": 0.216
+        },
+        {
+          "token": "...\n\n",
+          "prob": 0.174
+        }
+      ],
+      "candidate_top": [
+        {
+          "token": "...\n\n",
+          "prob": 0.332
+        },
+        {
+          "token": "P",
+          "prob": 0.201
+        },
+        {
+          "token": "...",
+          "prob": 0.122
+        }
+      ]
+    },
+    {
+      "item": "prose-explain",
+      "category": "prose",
+      "position": 1,
+      "kl": 0.8635926419356297,
+      "token": "ides",
+      "context": "",
+      "reference_top": [
+        {
+          "token": "1",
+          "prob": 0.082
+        },
+        {
+          "token": "'",
+          "prob": 0.053
+        },
+        {
+          "token": ":",
+          "prob": 0.048
+        }
+      ],
+      "candidate_top": [
+        {
+          "token": "1",
+          "prob": 0.493
+        },
+        {
+          "token": "2",
+          "prob": 0.097
+        },
+        {
+          "token": "0",
+          "prob": 0.067
+        }
+      ]
+    },
+    {
+      "item": "prose-story",
+      "category": "prose",
+      "position": 1,
+      "kl": 0.7563239401118902,
+      "token": " lighthouse",
+      "context": "",
+      "reference_top": [
+        {
+          "token": "\n",
+          "prob": 0.283
+        },
+        {
+          "token": "The",
+          "prob": 0.14
+        },
+        {
+          "token": " The",
+          "prob": 0.115
+        }
+      ],
+      "candidate_top": [
+        {
+          "token": ".",
+          "prob": 0.149
+        },
+        {
+          "token": "\n",
+          "prob": 0.132
+        },
+        {
+          "token": "The",
+          "prob": 0.116
+        }
+      ]
+    }
+  ],
+  "thresholds": {},
+  "notes": [
+    "model deepseek-ai/DeepSeek-V4.1-Flash-1214 vs deepseek-v4.1-flash-1214",
+    "engine or execution path differs: reference fitq-arch-layer-stream 1.0.5 via prompt_logprobs, candidate vllm 0.34.0 via prompt_logprobs: this KL mixes engine and quantization differences unless a same-harness control is given (the reference's checkpoint run the candidate's way, compared against this reference; `kl table` reads both reports)",
+    "no --max-kl or --min-top1: measured, not judged",
+    "early positions (pos 1..5) mean KL 0.3684 is 41.2x higher than pos 51+ (0.0089): likely a missing-BOS or startup-boundary artifact on raw /v1/completions prompts; prefer chat-templated `kl sample` corpora for models with add_bos_token=false"
+  ]
+}
