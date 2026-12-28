@@ -91,13 +91,23 @@ End-to-end live-server `sonde-llm kl` against official `deepseek-ai/DeepSeek-V4.
 
 ![Teacher-forced KL divergence of served FITQ 2.0 3.25 bpw Wave 8 against official DeepSeek-V4.1-Flash-1214 on chat-templated sampled/v2: 0.0087 nats mean KL, 96.70% top-1 agreement, 1/2,546 high-confidence flips, -0.45% ΔPPL](docs/img/kl.png?v=96c74541)
 
-| Checkpoint | Harness / KV | Forward KL | Top-1 | Code KL / Top-1 | GPU KV pool |
-| --- | --- | ---: | ---: | ---: | ---: |
-| **Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8)** | **Live vLLM `sampled/v2` (FP8 KV)** | **0.0087** | **96.70%** | **0.0015 / 99.22%** | **4.99M** |
-| Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8) | Live vLLM raw frozen (FP8 KV) | 0.0252 | 94.84% | 0.0123 / 97.46% | 4.99M |
-| Wave 16 (`10-split`, prior public) | Live vLLM raw frozen (FP8 KV) | 0.0244 | 94.72% | 0.0140 / 96.91% | 4.82M |
-| Optional `-ablit` (`NEAR-AI r=1 wo_b`) | Live vLLM raw frozen (FP8 KV) | 0.0287 | 94.36% | 0.0131 / 97.28% | 4.84M |
-| *Weight-only:* `FITQ 2.0 3.25 bpw` 40L | `fitq eval` 90.1K A8 (BF16 KV) | `0.0090` | `97.30%` | `0.0026 / 98.92%` | 4.99M |
+| Measurement (served `FITQ 2.0 3.25 bpw` 40L + Wave 8) | Forward KL | Top-1 | Code KL / Top-1 | HC flips (`p ≥ 0.90`) |
+| --- | ---: | ---: | ---: | ---: |
+| **Live TP=4 vLLM (`sampled/v2`, 3,752 chat tokens, FP8 KV)** | **0.0087** | **96.70%** | **0.0015 / 99.22%** | **1 / 2,546** |
+| Weight-only (`fitq eval`, 90.1K fixed A8 tokens, BF16 KV) | `0.0090` | `97.30%` | `0.0026 / 98.92%` | `5 / 58,768` |
+
+<details>
+<summary>Cross-checkpoint comparison on legacy raw frozen corpus (1,648 BOS-less tokens, FP8 KV)</summary>
+
+| Checkpoint (live TP=4 vLLM, identical raw corpus) | Forward KL | Top-1 | Code KL / Top-1 | GPU KV pool |
+| --- | ---: | ---: | ---: | ---: |
+| **Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8)** | **0.0252** | **94.84%** | **0.0123 / 97.46%** | **4.99M** |
+| Wave 16 (`10-split`, prior public) | 0.0244 | 94.72% | 0.0140 / 96.91% | 4.82M |
+| Optional `-ablit` (`NEAR-AI r=1 wo_b`) | 0.0287 | 94.36% | 0.0131 / 97.28% | 4.84M |
+
+Raw-corpus totals include a `0.61` nat `pos 1..5` startup spike shared by all runs because the model sets `add_bos_token: false` (`pos 51+` steady-state KL is `0.0086`, matching `sampled/v2`).
+
+</details>
 
 - **Live serving fidelity (`FITQ 2.0 3.25 bpw` Healed):** on chat-templated `sampled/v2`, live TP=4 vLLM (`0.0087` nats, `0.0010` tools, `0.0013` structured, `0.0015` code, `0.0029` at 6K–7.4K sparse attention, `1 / 2,546` high-confidence flips) matches weight-only `fitq eval` (`0.0090`); the legacy raw-corpus `0.0252` reflected a BOS-less `pos 1..5` startup spike (`0.61` nats) and still trims GPU weights `5.7 GiB` while growing GPU KV **+3.5%** (`4.82M → 4.99M`) over `10-split`.
 - **Terminal-Bench 4.1 (served `1214` `10-split`):** **54.0%** (`34 / 63` CPU tasks; `51.5%` / `34 / 66` full-suite lower bound; `55.7%` excluding 2 agent timeouts) vs DeepSeek’s `61.1%` 10-repeat reference over a 10h 18m soak (`1.226B` prompt tokens, `98.61%` cache hit, `0` errors; [Summary][tb41]). Earlier Terminal-Bench 4.0 scored **44.4%** CPU (`42.4%` full) vs `42.3%` official ([Summary][tb4]).
