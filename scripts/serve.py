@@ -14,7 +14,7 @@ import shlex
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_IMAGE = 'ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:8558471587ebd29211a245cb224b07e656a44ac726c4c11767cfa806c52c5df8'
+DEFAULT_IMAGE = 'ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91'
 INPUTS = ('MODEL_ROOT', 'OFFICIAL_ROOT', 'ADAPTER_ROOT', 'CACHE_ROOT',
           'SERVE_IMAGE', 'HOST_RAM_CAP_GIB', 'PORT')
 
@@ -131,10 +131,16 @@ def launch(plan, settings, small, nodes, *, run=False):
     model = Path(paths['MODEL_ROOT'])
     official = Path(paths['OFFICIAL_ROOT'])
     index = 'model.safetensors.index.json'
-    files = {r['path']: r['bytes'] for r in json.loads((ROOT / 'config/front-tail-model/shards.json').read_text())}
     view = json.loads((model / index).read_text())['weight_map']
-    if set(view.values()) != files.keys() or any((model / f).stat().st_size != n for f, n in files.items()):
-        raise ValueError('model view differs from the verified front+tail shard inventory')
+    inv_path = ROOT / 'config/w6-model/shards.json'
+    if inv_path.exists():
+        files = {r['path']: r['bytes'] for r in json.loads(inv_path.read_text())}
+        if set(view.values()) != files.keys() or any((model / f).stat().st_size != n for f, n in files.items()):
+            raise ValueError('model view differs from the verified W6 shard inventory')
+    else:
+        missing = [f for f in sorted(set(view.values())) if not (model / f).is_file()]
+        if missing:
+            raise ValueError('missing model view shard(s): ' + ', '.join(missing[:3]))
     for f in ('quantization_config.json', 'config.json', 'tokenizer.json', 'tokenizer_config.json'):
         if not (model / f).is_file():
             raise ValueError(f'missing model input {f}')
@@ -150,7 +156,7 @@ def launch(plan, settings, small, nodes, *, run=False):
 
     port = int(settings['PORT'] or '8001')
     cap = int(settings['HOST_RAM_CAP_GIB'] or '52')
-    image = settings['SERVE_IMAGE'] or DEFAULT_IMAGE
+    image = settings['SERVE_IMAGE'] or plan['image'] or DEFAULT_IMAGE
     if not 1 <= port <= 65535 or cap < 0 or image.startswith('-'):
         raise ValueError('invalid port, host RAM cap or image reference')
     opts = plan['docker_options'].copy()

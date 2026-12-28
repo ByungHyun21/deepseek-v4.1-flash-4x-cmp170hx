@@ -152,6 +152,15 @@ class DFlashSpeculator(DraftModelSpeculator):
         )
         return config
 
+    def _draft_steps_for_reqs(self, num_reqs: int) -> int:
+        return self.num_speculative_steps
+
+    def _query_len_for_steps(self, num_steps: int) -> int:
+        return num_steps if self.sample_from_anchor else 1 + num_steps
+
+    def _decode_query_lens_for_capture(self) -> dict[int, int]:
+        return {self.num_query_per_req: self.max_num_reqs}
+
     def init_cudagraph_manager(self, cudagraph_mode: CUDAGraphMode) -> None:
         wants_full = cudagraph_mode.decode_mode() == CUDAGraphMode.FULL
         supports_full = (
@@ -175,7 +184,7 @@ class DFlashSpeculator(DraftModelSpeculator):
             self.vllm_config,
             self.device,
             cudagraph_mode,
-            decode_query_lens={self.num_query_per_req: self.max_num_reqs},
+            decode_query_lens=self._decode_query_lens_for_capture(),
             decode_max_tokens=_draft_graph_tokens(self.vllm_config, self.num_query_per_req),
         )
 
@@ -504,10 +513,16 @@ class DFlashSpeculator(DraftModelSpeculator):
         if dummy_run and dp_sync_state is not None:
             num_reqs = min(num_reqs, dp_sync_state.num_reqs)
         num_target_tokens = input_batch.num_tokens
-        num_query_tokens = num_reqs * self.num_query_per_req
+        active_steps = (
+            self.num_speculative_steps
+            if is_profile or (dummy_run and skip_attn_for_dummy_run)
+            else self._draft_steps_for_reqs(num_reqs)
+        )
+        active_query_per_req = self._query_len_for_steps(active_steps)
+        num_query_tokens = num_reqs * active_query_per_req
         max_seq_len = input_batch.seq_lens_cpu_upper_bound[:num_reqs].max().item()
         self.draft_max_seq_len = min(
-            max_seq_len + self.num_query_per_req, self.max_model_len
+            max_seq_len + active_query_per_req, self.max_model_len
         )
 
         # NOTE: To avoid CPU-GPU synchronization without CPU knowing the
@@ -574,8 +589,8 @@ class DFlashSpeculator(DraftModelSpeculator):
                 self.dcp_size,
                 self.block_tables.cp_interleave,
                 self.parallel_drafting_token_id,
-                self.num_query_per_req,
-                self.num_speculative_steps,
+                active_query_per_req,
+                active_steps,
                 self.max_num_reqs,
                 self.max_num_tokens,
                 self.max_model_len,
@@ -596,17 +611,17 @@ class DFlashSpeculator(DraftModelSpeculator):
             self._build_uniform_batch_dp_sync(
                 dp_sync_state,
                 num_reqs,
-                self.num_query_per_req,
+                active_query_per_req,
             )
             if dp_sync_state is not None
             else (None, num_query_tokens)
         )
-        # Every DFlash step has exactly num_query_per_req tokens, so we can use FULL CGs
+        # Every DFlash step has exactly active_query_per_req tokens, so we can use FULL CGs
         batch_desc, batch_sync = dispatch_cg_and_sync_dp(
             self.query_cudagraph_manager,
             num_reqs,
             num_batch_tokens,
-            uniform_token_count=self.num_query_per_req,
+            uniform_token_count=active_query_per_req,
             dp_size=self.dp_size,
             dp_rank=self.dp_rank,
             need_eager=is_profile,
@@ -645,9 +660,9 @@ class DFlashSpeculator(DraftModelSpeculator):
             draft_attn_metadata = self._build_uniform_attn_metadata(
                 num_reqs=num_reqs,
                 batch_desc=batch_desc,
-                num_query_per_req=self.num_query_per_req,
+                num_query_per_req=active_query_per_req,
                 seq_lens_cpu_upper_bound=input_batch.seq_lens_cpu_upper_bound,
-                step=self.num_query_per_req,
+                step=active_query_per_req,
                 causal=self._group_causal,
             )
         else:

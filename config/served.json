@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-27T18:28:05Z",
-  "served_as_of": "2026-12-27",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91",
+  "promoted_utc": "2026-12-28T12:31:03Z",
+  "served_as_of": "2026-12-28",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e2f1d2fdaf0e1906a8e696067663d3d4fdcfd80ee84234dffa51c73f3",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,9 +42,10 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4993865
+    "gpu_tokens": 4981366
   },
   "served_names": [
+    "local",
     "deepseek-v4.1-flash-1214",
     "deepseek-v4.1-flash-1214-fast"
   ],
@@ -140,7 +141,7 @@
     "PYTHONDONTWRITEBYTECODE": "1",
     "DSV41_EG_DEQUANT": "1",
     "DSV41_EG_PREFETCH": "1",
-    "DSV41_EG_ROW_CACHE_MB": "16",
+    "DSV41_EG_ROW_CACHE_MB": "512",
     "DSV41_ROW_STORE_SO": "/opt/dsv41-engram-gap/librow_store.so",
     "VLLM_SM80_SPARSE_DECODE": "1",
     "VLLM_DSV41_MOE_ROW_MASK": "/opt/dsv41-calibrated-depth.json",
@@ -174,7 +175,7 @@
     "DSV41_RANK_CHECK_EVERY": "500",
     "A4NX_HOOK": "/opt/a4nx-tp4/a4nx_tp4_hook.py",
     "A4NX_LIB_DIR": "/opt/a4nx-tp4/lib",
-    "A4NX_ACT": "fitq2_w9_g5_d4_p5",
+    "A4NX_ACT": "fitq2_w9_g5_d4_p6",
     "A4NX_I640_VARIANT": "t1c4",
     "A4NX_I512_VARIANT": "t2c4",
     "A4NX_I384_VARIANT": "t1c4",
@@ -248,7 +249,7 @@
     "VLLM_DSV41_PREFILL_CAND_COMPACT": "1",
     "VLLM_DSV41_ADAPTIVE_VERIFY_FORCE_FILE": "/run/dsv41-avcal/force",
     "VLLM_DSV41_ADAPTIVE_VERIFY_COSTS_DIR": "/var/lib/dsv41-avcal",
-    "VLLM_DSV41_AVCAL_PROFILE_KEY": "7ce1f337e33c0c6c50e361475d256623535dc78fb9c46f305d520d0a5c7ae5e3",
+    "VLLM_DSV41_AVCAL_PROFILE_KEY": "b6db6e9061660b29a9c1220d630c3be647dbe60626fd51ce16d1ebe7de533d9b",
     "A4NX_SHARED_ROT1024": "1",
     "VLLM_DSV41_DEQUANT_K_ONE_PASS": "1",
     "VLLM_DSV41_MHC_OZAKI3": "1",
@@ -277,7 +278,20 @@
     "DO_NOT_TRACK": "1",
     "VLLM_NO_USAGE_STATS": "1",
     "VLLM_DO_NOT_TRACK": "1",
-    "HF_HUB_DISABLE_TELEMETRY": "1"
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "DSV41_SAMPLED_RADIX_CUDA": "1",
+    "VLLM_DSV41_DENSE_MXFP8_W7_FLAG": "1",
+    "DSV41_ENGRAM_CHAIN_L1_L14": "1",
+    "DSV41_ENGRAM_PRE_EMBED": "0",
+    "DSV41_EG_WARM_SCALES_L1": "1",
+    "DSV41_INDEXER_FP8_ALU": "1",
+    "DSV41_PREFILL_SPARSE_V3": "2",
+    "DSV41_MHC_FAST": "1",
+    "DSV41_MHC_FAST_SLICE": "256",
+    "DSV41_MHC_FAST_INPLACE": "1",
+    "DSV41_MHC_PREFILL_CUTE": "1",
+    "VLLM_DSV41_TRUE_RING_INT8_CHUNKED_MAX_ROWS": "1024",
+    "VLLM_DSV41_P2P_ALLGATHER_CHUNKED_MAX_BYTES": "524288"
   },
   "command": [
     "/model-view",
@@ -293,8 +307,9 @@
     "4",
     "--disable-custom-all-reduce",
     "--served-model-name",
-    "deepseek-v4.1-flash-1017",
-    "deepseek-v4.1-flash-1017-fast",
+    "local",
+    "deepseek-v4.1-flash-1214",
+    "deepseek-v4.1-flash-1214-fast",
     "--limit-mm-per-prompt",
     "{\"image\": 999}",
     "--enable-prompt-tokens-details",
