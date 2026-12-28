@@ -126,7 +126,7 @@ For rebuilding from source or mounting the optional MIT-licensed rank-1 `-ablit`
 
 Recent milestones, newest first ([Dockerfile](Dockerfile) · [patches](docs/PATCHES.md) · [switches](docs/CONFIGURATION.md) · [full history](docs/HISTORY.md)):
 
-- **FITQ 2.0 3.25 bpw Wave 8 (`sha256:9d1b1915`, 2026-12-28)** ([Qualify][qualify-json] · [KL][kl-json])
+- **FITQ 2.0 3.25 bpw Wave 8 (`sha256:9d1b1915`, 2026-12-28)** ([Qualify][qualify-json] · [KL][kl-json] · [Image](bench/results/2026-12-28-dsv41-1214-fitq2-w8/publish.json))
   - Adds 0-spill/0-stack SM80 CUDA C++ Split-V sampled top-p radix sampler (native `int64`+`int32` mapping), 256/256 bit-exact inline BF16 `e4m3fn` ALU on paged MQA and block-split indexer, zero-rearm `.cg` flag on `dense_mxfp8` SwiGLU (`bar5` at `M=48`), `L1→L14` CUDA-graph Engram prefetch chain, and Rank-0 `L1` Engram scale pre-warm
   - **88/88** PASS, **4.994M** GPU KV (`+601`), KL **0.0252** (`+0.0000` vs Wave 6, `8/8` identical `c8` numerics), `floor@c4` **18.44 ms** (`-5.9%`), `floor@c8` **630.7** (`+7.1%`), `floor@c16` **787.7** (`+5.1%`), `floor-long@c16` **741.0** (`+4.9%`), `ceiling@c1` **346.1** (`+6.1%`), `ceiling@c16` **1,374.7** (`+1.3%`)
 - **FITQ 2.0 3.25 bpw Wave 6 (`sha256:ba81f6da`, 2026-12-27)** ([Receipt](bench/results/2026-12-27-dsv41-1214-fitq2-w6/qualify.json)): moves all 40 routed expert layers to FITQ 2.0 `3.25 bpw` Healed with zero-spill SM80 `fitq2_w9` kernels, deduplicated `w13_suh`, balanced `layers_384=19` capmap (`4.99M` KV, `+3.5%`), zero-`gpu_memset` L20 candidate top-k v2, and in-place BF16 `inv_rope`
