@@ -29,6 +29,7 @@ The current served checkpoint combines two MIT-licensed Hugging Face repositorie
 [config/served.json](../config/served.json) exports the complete FITQ 2.0 Wave 6 environment (`229` env vars), container options (`52 GiB` memory cap, `12 GiB` `/dev/shm` for the `8 GiB` host-RAM KV tier, host networking, `CAP_SYS_NICE`, unlimited memlock), and vLLM CLI flags (`786,432`-token API budget via `DSV41_API_MAX_TOKENS=786432`, `16` concurrent slots, `fp8_ds_mla` KV cache).
 
 - Mount the assembled all-40L FITQ 2.0 view at `/model-view`, the official `1214` directory (containing the Engram shards) at `/official`, and (optionally) the `NEAR-AI` adapter at `/lora/deepseek-v4.1-flash-1214-ablit`.
+  - The view is built from the two checkpoints with [`scripts/assemble_fitq2_view.py`](../scripts/assemble_fitq2_view.py); the container it writes and the checks it runs are described in [FITQ2-VIEW.md](FITQ2-VIEW.md).
 - Bind each TP worker to its local NUMA node (`--numa-bind-nodes ...`), pin `CUDA_DEVICE_ORDER=PCI_BUS_ID`, and set `VLLM_EXL3_MOE_TP_SMALL_CARD` to the `nvidia-smi` serial of your `64 GiB` card (or unset it and set `VLLM_MXFP4_MOE_CAPMAP=0` on four equal `80 GiB` cards).
 - Check health on loopback after boot with `curl -fsS http://127.0.0.1:8001/health` and `curl -fsS http://127.0.0.1:8001/v1/models`.
 

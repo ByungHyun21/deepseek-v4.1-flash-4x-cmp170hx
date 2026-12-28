@@ -1,0 +1,81 @@
+# Assembling the FITQ 2.0 `3.25 bpw` Wave 6 model view
+
+The FITQ 2.0 Option A Wave 6 image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da…`)
+loads one directory at `/model-view`. That directory is a hybrid: the 40 routed expert
+layers come from `AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw`, everything else
+(attention, shared experts, lm_head, vision, DSpark drafter) from the official
+`deepseek-ai/DeepSeek-V4.1-Flash-1214`. The Engram shards stay outside the view and are
+mounted at `/official`.
+
+`scripts/assemble_fitq2_view.py` builds that view. It is plain Python 3 (no numpy/torch).
+
+## Why a converter is needed
+
+The HF repository stores FITQ 2.0's own layout. Nothing in the image reads it: the loader
+consumes the EXL3-style container that the TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hook.py`,
+`detect_codebook` and the FITQ2 branch at lines ~455–500) checks per expert linear.
+
+| HF repository (`fitq_manifest.json` records) | Container in the view |
+| --- | --- |
+| `layers.L.ffn.experts.M.gate_up.streams` `U32 [320, 288, W]`, `…down.streams` `U32 [144, 320, W]` | `…experts.M.w1.trellis` / `w3.trellis` `I16 [320, 144, 2W]` (gate/up tiles split), `w2.trellis` `I16 [144, 320, 2W]` |
+| `s_row` `F32 [n]`, `out_signs` `U32 [n/32]` | `wN.svh` `F32 [n]` = `s_row * out_signs` |
+| `LL.in.ffn.experts.gate_up.signs` (per layer), `LL.in.ffn.experts.M.down.signs` (per expert), `U32 [k/32]` | `w1/w3.suh` `F16 [5120]`, `w2.suh` `F16 [2304]` = `±1` from the sign bits |
+| per-tensor code `fq1p5…fq3p5` | `wN.a4nx` `I32 []` = `0x46495432` ("FIT2"); the hook maps `2W` → code (24/28/32/40/48/56/64 int16 words) |
+
+The container math matches `fitq/FORMAT.md` and the kernel source shipped in the image
+(`/opt/a4nx-src/vendor/csrc/moe_prefill.cu`): the spec unrotates with
+`U = blockdiag(H/√b)·diag(s_in)` and `W = diag(s_out)·H·W̃·H·diag(s_in)` scaled by `s_row`;
+the kernel computes `x * suh` then a normalised H128, and on the output side H128 then `* svh`.
+So `suh` is the raw `±1` sign vector (no `1/√128` folded in) and `svh` carries `s_row`
+together with the output sign.
+
+## Usage
+
+```sh
+# 1. experts: FITQ 2.0 shards -> one fitq2-LNN.safetensors per layer (about 204 GiB, ~10 s per layer)
+python3 scripts/assemble_fitq2_view.py experts \
+  --fitq2-dir /data/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw --out-dir /data/deepseek/model-view
+
+# 2. official: non-routed tensors from the official checkpoint + index/config/tokenizer
+python3 scripts/assemble_fitq2_view.py official \
+  --official-dir /data/deepseek/DeepSeek-V4.1-Flash-1214 --out-dir /data/deepseek/model-view
+
+# (optional) show what phase 2 will link/extract/skip, needs only the official index file
+python3 scripts/assemble_fitq2_view.py plan --official-index model.safetensors.index.json
+```
+
+Phase 1 can be re-run for a subset (`--layers 3,4`); the index merges. Only shards 4–55 of
+the HF repository are needed (routed experts and their sign tables); the dense, drafter,
+vision and Engram shards of that repository are not used.
+
+Phase 2 hard-links the six official shards that hold no main routed experts or Engram
+tensors (`model-00001/00002/00043–00046`), extracts the non-routed tensors of the 40 mixed
+shards (`model-00003…00042`) into `official-*.safetensors`, skips the two Engram shards
+(`00047`, `00048`), and writes `model.safetensors.index.json`, `config.json` with the `exl3`
+`quantization_config` (`scope: dsv41_main_routed_experts_only`, no `source_expert_layers`,
+`mtp_experts: source`, `non_routed_quantization: deepseek_v4_fp8`), the same block as
+`quantization_config.json`, and the tokenizer files.
+
+Then point the launch plan at it: `MODEL_ROOT=<view>`, `OFFICIAL_ROOT=<official 1214 dir>`,
+and on four equal 80 GiB cards unset `VLLM_EXL3_MOE_TP_SMALL_CARD` and set
+`VLLM_MXFP4_MOE_CAPMAP=0` (see [REPRODUCING.md](REPRODUCING.md)).
+
+## Checks performed by the converter
+
+- Every `streams` tensor is `U32` with the expected tile grid, and its `W` matches the
+  manifest's `code` and the hook's word table.
+- `w1 + w3` tiles reassemble to the original `gate_up.streams` bytes, `w2` equals
+  `down.streams`; the per-layer SHA-256 of the streams equals that of the written trellis.
+- Sign tables: unused high bits are zero; `suh` holds only `+1.0/−1.0`; gate and up share one
+  `suh` per layer (the hook deduplicates and asserts this).
+- `svh` is recomputed from `s_row` and `out_signs` for sampled experts of every converted layer.
+
+## Open items
+
+- The view produced here has **not yet been booted**; the published measurements were taken
+  with the author's own, unpublished assembly. First boot on 4 × 80 GiB: run the image's
+  `sonde-llm kl` against official `1214` and compare with the Wave 6 row (mean `0.0252`,
+  Top-1 `94.84 %`). The only assumptions not pinned by source are the `suh`/`svh`
+  conventions above; wrong scaling shows up as incoherent output, not as a crash.
+- The checkpoint's `3.25 bpw` is an average over adaptive per-tensor codes (`fq1p5…fq3p5`);
+  layer 0 averages 1.64 bpw. Quality is the author's `fitq eval` result (pooled KL `0.0090`).
