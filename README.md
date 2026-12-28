@@ -2,7 +2,7 @@
 
 <!-- sonde-llm:card:start variant=base -->
 
-![Recipe card: deepseek-v4.1-flash-4x-cmp170hx, measured 2026-12-28](docs/img/recipe-card-6d72f0ae.png)
+![Recipe card: deepseek-v4.1-flash-4x-cmp170hx, measured 2026-12-28](docs/img/recipe-card-e04da85d.png)
 
 <!-- sonde-llm:card:end -->
 
@@ -87,18 +87,19 @@ Decode p50 and p10 are per-stream rates (tokens after the first over first-to-la
 
 ### Quality against official
 
-End-to-end live-server `sonde-llm kl` against official `deepseek-ai/DeepSeek-V4.1-Flash-1214` (1,648 positions, top-20, FP8 KV; [KL report][kl-json]), paired with weight-only `fitq eval` ([HF quant card](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw)):
+End-to-end live-server `sonde-llm kl` against official `deepseek-ai/DeepSeek-V4.1-Flash-1214` on chat-templated `sampled/v2` (`3,752` completion tokens across 7 domains including 6K–7.4K sparse attention and tool calls, top-20, FP8 KV; [sampled/v2 report][kl-v2-json] · [raw frozen report][kl-json]), paired with weight-only `fitq eval` ([HF quant card](https://huggingface.co/AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw)):
 
-![Teacher-forced KL divergence of served FITQ 2.0 3.25 bpw Wave 8 against official DeepSeek-V4.1-Flash-1214: 0.0252 nats mean KL, 94.84% top-1 agreement, 0/1,001 high-confidence flips, +1.28% ΔPPL](docs/img/kl.png?v=3e60dd34)
+![Teacher-forced KL divergence of served FITQ 2.0 3.25 bpw Wave 8 against official DeepSeek-V4.1-Flash-1214 on chat-templated sampled/v2: 0.0087 nats mean KL, 96.70% top-1 agreement, 1/2,546 high-confidence flips, -0.45% ΔPPL](docs/img/kl.png?v=96c74541)
 
 | Checkpoint | Harness / KV | Forward KL | Top-1 | Code KL / Top-1 | GPU KV pool |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8)** | **Live vLLM `sonde-llm kl` (FP8 KV)** | **0.0252** | **94.84%** | **0.0123 / 97.46%** | **4.99M** |
-| Wave 16 (`10-split`, prior public) | Live vLLM `sonde-llm kl` (FP8 KV) | 0.0244 | 94.72% | 0.0140 / 96.91% | 4.82M |
-| Optional `-ablit` (`NEAR-AI r=1 wo_b`) | Live vLLM `sonde-llm kl` (FP8 KV) | 0.0287 | 94.36% | 0.0131 / 97.28% | 4.84M |
+| **Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8)** | **Live vLLM `sampled/v2` (FP8 KV)** | **0.0087** | **96.70%** | **0.0015 / 99.22%** | **4.99M** |
+| Served (`FITQ 2.0 3.25 bpw` 40L + Wave 8) | Live vLLM raw frozen (FP8 KV) | 0.0252 | 94.84% | 0.0123 / 97.46% | 4.99M |
+| Wave 16 (`10-split`, prior public) | Live vLLM raw frozen (FP8 KV) | 0.0244 | 94.72% | 0.0140 / 96.91% | 4.82M |
+| Optional `-ablit` (`NEAR-AI r=1 wo_b`) | Live vLLM raw frozen (FP8 KV) | 0.0287 | 94.36% | 0.0131 / 97.28% | 4.84M |
 | *Weight-only:* `FITQ 2.0 3.25 bpw` 40L | `fitq eval` 90.1K A8 (BF16 KV) | `0.0090` | `97.30%` | `0.0026 / 98.92%` | 4.99M |
 
-- **Why FITQ 2.0 3.25 bpw Healed:** lowers weight-only KL (`0.0090` vs `0.0097`), live code KL (`0.0123` vs `0.0140`), and max KL (`1.2422` vs `2.2643`) with `0 / 1,001` high-confidence flips and `WITHIN_FLOOR` `c8` numerics (`98.51%` top-1), trims GPU weights `5.7 GiB`, and grows GPU KV **+3.5%** (`4.82M → 4.99M`).
+- **Live serving fidelity (`FITQ 2.0 3.25 bpw` Healed):** on chat-templated `sampled/v2`, live TP=4 vLLM (`0.0087` nats, `0.0010` tools, `0.0013` structured, `0.0015` code, `0.0029` at 6K–7.4K sparse attention, `1 / 2,546` high-confidence flips) matches weight-only `fitq eval` (`0.0090`); the legacy raw-corpus `0.0252` reflected a BOS-less `pos 1..5` startup spike (`0.61` nats) and still trims GPU weights `5.7 GiB` while growing GPU KV **+3.5%** (`4.82M → 4.99M`) over `10-split`.
 - **Terminal-Bench 4.1 (served `1214` `10-split`):** **54.0%** (`34 / 63` CPU tasks; `51.5%` / `34 / 66` full-suite lower bound; `55.7%` excluding 2 agent timeouts) vs DeepSeek’s `61.1%` 10-repeat reference over a 10h 18m soak (`1.226B` prompt tokens, `98.61%` cache hit, `0` errors; [Summary][tb41]). Earlier Terminal-Bench 4.0 scored **44.4%** CPU (`42.4%` full) vs `42.3%` official ([Summary][tb4]).
 
 ### Serving checks and probes
@@ -128,7 +129,7 @@ Recent milestones, newest first ([Dockerfile](Dockerfile) · [patches](docs/PATC
 
 - **FITQ 2.0 3.25 bpw Wave 8 (`sha256:9d1b1915`, 2026-12-28)** ([Qualify][qualify-json] · [KL][kl-json] · [Image](bench/results/2026-12-28-dsv41-1214-fitq2-w8/publish.json))
   - Adds 0-spill/0-stack SM80 CUDA C++ Split-V sampled top-p radix sampler (native `int64`+`int32` mapping), 256/256 bit-exact inline BF16 `e4m3fn` ALU on paged MQA and block-split indexer, zero-rearm `.cg` flag on `dense_mxfp8` SwiGLU (`bar5` at `M=48`), `L1→L14` CUDA-graph Engram prefetch chain, and Rank-0 `L1` Engram scale pre-warm
-  - **88/88** PASS, **4.994M** GPU KV (`+601`), KL **0.0252** (`+0.0000` vs Wave 6, `8/8` identical `c8` numerics), `floor@c4` **18.44 ms** (`-5.9%`), `floor@c8` **630.7** (`+7.1%`), `floor@c16` **787.7** (`+5.1%`), `floor-long@c16` **741.0** (`+4.9%`), `ceiling@c1` **346.1** (`+6.1%`), `ceiling@c16` **1,374.7** (`+1.3%`)
+  - **88/88** PASS, **4.994M** GPU KV (`+601`), KL **0.0087** `sampled/v2` (`0.0252` raw frozen, `+0.0000` vs Wave 6, `8/8` identical `c8` numerics), `floor@c4` **18.44 ms** (`-5.9%`), `floor@c8` **630.7** (`+7.1%`), `floor@c16` **787.7** (`+5.1%`), `floor-long@c16` **741.0** (`+4.9%`), `ceiling@c1` **346.1** (`+6.1%`), `ceiling@c16` **1,374.7** (`+1.3%`)
 - **FITQ 2.0 3.25 bpw Wave 6 (`sha256:ba81f6da`, 2026-12-27)** ([Receipt](bench/results/2026-12-27-dsv41-1214-fitq2-w6/qualify.json)): moves all 40 routed expert layers to FITQ 2.0 `3.25 bpw` Healed with zero-spill SM80 `fitq2_w9` kernels, deduplicated `w13_suh`, balanced `layers_384=19` capmap (`4.99M` KV, `+3.5%`), zero-`gpu_memset` L20 candidate top-k v2, and in-place BF16 `inv_rope`
 - **Wave 16 (`sha256:1104601a`, 2026-12-24)** ([Receipt](bench/results/2026-12-24-dsv41-1214-wave16/qualify.json)): 1-launch SM80 BF16 `wo_a`, MXFP4 `PAIRED_GU KS=4`, FITQ 1.0 `PairedGU Split-K=2`, CuTe `sparse_mla` `L2::128B`, `dense_mxfp8` `bar5` M-split, and INT8 true-ring V5a (`M=16..256`)
 - **Earlier 1214 & 1017 waves (2026-10-19 – 2026-12-23):** Waves 6B–10A (BAR1 P2P IPC AllGather V2, CuTe DSL sparse MLA + mHC, cut-through INT8 AR) and earlier milestones archived in [docs/HISTORY.md](docs/HISTORY.md) and [bench/results](bench/results)
@@ -196,6 +197,7 @@ Original recipe work uses the [MIT licence](LICENSE). Third-party code and model
 [qualify-json]: bench/results/2026-12-28-dsv41-1214-fitq2-w8/qualify.json
 [gate-txt]: bench/results/2026-12-28-dsv41-1214-fitq2-w8/gate.json
 [kl-json]: bench/results/2026-12-28-dsv41-1214-fitq2-w8/kl.json
+[kl-v2-json]: bench/results/2026-12-28-dsv41-1214-fitq2-w8/kl-sampled-v2.json
 [ctx768k]: bench/results/2026-12-20-dsv41-1214-wave3d/ctx768k-results.json
 [boot-audit]: bench/results/2026-12-15-dsv41-1214-10split-fused/boot-audit.json
 [kv-notes]: bench/results/2026-12-05-dram-l2/NOTES.md
