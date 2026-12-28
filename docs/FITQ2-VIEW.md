@@ -1,6 +1,6 @@
-# Assembling the FITQ 2.0 `3.25 bpw` Wave 6 model view
+# Assembling the FITQ 2.0 `3.25 bpw` Wave 10 model view
 
-The FITQ 2.0 Option A Wave 6 image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da…`)
+The FITQ 2.0 Option A Wave 10 image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e…`)
 loads one directory at `/model-view`. That directory is a hybrid: the 40 routed expert
 layers come from `AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw`, everything else
 (attention, shared experts, lm_head, vision, DSpark drafter) from the official
@@ -82,12 +82,26 @@ and on four equal 80 GiB cards unset `VLLM_EXL3_MOE_TP_SMALL_CARD` and set
   `suh` per layer (the hook deduplicates and asserts this).
 - `svh` is recomputed from `s_row` and `out_signs` for sampled experts of every converted layer.
 
-## Open items
+## Validation on 4 × 80 GiB CMP 170HX (2026-12-28)
 
-- The view produced here has **not yet been booted**; the published measurements were taken
-  with the author's own, unpublished assembly. First boot on 4 × 80 GiB: run the image's
-  `sonde-llm kl` against official `1214` and compare with the Wave 6 row (mean `0.0252`,
-  Top-1 `94.84 %`). The only assumptions not pinned by source are the `suh`/`svh`
-  conventions above; wrong scaling shows up as incoherent output, not as a crash.
-- The checkpoint's `3.25 bpw` is an average over adaptive per-tensor codes (`fq1p5…fq3p5`);
-  layer 0 averages 1.64 bpw. Quality is the author's `fitq eval` result (pooled KL `0.0090`).
+`sonde-llm` is the author's in-house tool and needs a separately served reference, so the
+live-KL table cannot be reproduced here. What was checked instead:
+
+- **Container vs reference decoder.** Layer 0, TP rank-0 slice, driven through the image's
+  own hook (`a4nx_tp4_hook.build` + `_launch`, `fitq2_w9_g5_d4_p6`) and compared with the
+  partial SwiGLU expert computed from `Morrowmake/fitq`'s CPU decoder (original basis):
+  cosine `0.9999`, norm ratio `1.000`, on the decode (8 rows) and prefill (128 rows) paths.
+  Before `unit` was folded into `svh` the same check gave cosine `0.89` and ratio `≈275`,
+  and the served model emitted random tokens — this is the test that pins the convention.
+- **Decoded weights vs the official MXFP4 experts** (`layers.0.ffn.experts.0`, `fitq`
+  reader): correlation `0.59` gate/up and `0.61` down (layer 0 is `fq1p5`/`fq1p75`), `0.00`
+  for the crossed gate/up assignment — the fused `gate_up` rows are gate first.
+- **Served model** (Wave 10 image `77914f2e…`, base-only profile, 1,048,576 ctx, GPU KV
+  7,647,333 tok): deterministic at `T=0`; 24/24 known-answer probe with thinking off;
+  coherent code/math/English. Short Korean prompts with thinking off get confused replies
+  (the model says it does not understand "김치"); with thinking on the Korean is fine.
+- **Throughput** (`bench_pp_tg.py`, thinking on, 225 W): prefill 2,728 / 4,012 / 6,466 tok/s
+  at 1K / 8K / 33K; decode 351 (code) / 248 (prose) tok/s. One card sits at Gen2 x16.
+
+The checkpoint's `3.25 bpw` is an average over adaptive per-tensor codes (`fq1p5…fq4`);
+layer 0 averages 1.64 bpw. Quality is the author's `fitq eval` result (pooled KL `0.0090`).
