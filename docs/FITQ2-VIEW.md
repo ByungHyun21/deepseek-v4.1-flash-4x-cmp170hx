@@ -20,7 +20,7 @@ consumes the EXL3-style container that the TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hoo
 | `layers.L.ffn.experts.M.gate_up.streams` `U32 [320, 288, W]`, `…down.streams` `U32 [144, 320, W]` | `…experts.M.w1.trellis` / `w3.trellis` `I16 [320, 144, 2W]` (gate/up tiles split), `w2.trellis` `I16 [144, 320, 2W]` |
 | `s_row` `F32 [n]`, `out_signs` `U32 [n/32]` | `wN.svh` `F32 [n]` = `s_row * out_signs` |
 | `LL.in.ffn.experts.gate_up.signs` (per layer), `LL.in.ffn.experts.M.down.signs` (per expert), `U32 [k/32]` | `w1/w3.suh` `F16 [5120]`, `w2.suh` `F16 [2304]` = `±1` from the sign bits |
-| per-tensor code `fq1p5…fq3p5` | `wN.a4nx` `I32 []` = `0x46495432` ("FIT2"); the hook maps `2W` → code (24/28/32/40/48/56/64 int16 words) |
+| per-tensor code `fq1p5…fq3p5` | `wN.a4nx` `I32 []` = `0x46495451` (`exl3._FITQ_MARKER`, 1179210833); the hook maps `2W` → code (24/28/32/40/48/56/64 int16 words) |
 
 The container math matches `fitq/FORMAT.md` and the kernel source shipped in the image
 (`/opt/a4nx-src/vendor/csrc/moe_prefill.cu`): the spec unrotates with

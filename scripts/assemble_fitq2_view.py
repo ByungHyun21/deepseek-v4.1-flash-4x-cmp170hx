@@ -15,7 +15,7 @@ TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hook.py`) checks per expert linear:
                                              (W = U32 words per 16x16 tile)
     w1|w2|w3.suh      F16 [k]                input sign vector (bit 1 = -1), pure +-1
     w1|w2|w3.svh      F32 [n]                s_row * out_signs
-    w1|w2|w3.a4nx     I32 []                 marker 0x46495432 ("FIT2")
+    w1|w2|w3.a4nx     I32 []                 marker 0x46495451 ("FITQ", == exl3._FITQ_MARKER 1179210833)
 
 Math check (FORMAT.md `U = blockdiag(H/ sqrt(b)) diag(s_in)`, `W = diag(s_out) H W~ H diag(s_in)`
 scaled by `s_row`; kernel `moe_prefill.cu`: `x * suh` then normalised H128; output H128 then `* svh`).
@@ -43,7 +43,7 @@ INDEX = "model.safetensors.index.json"
 HIDDEN = 5120            # k of gate/up (full), n of down (full)
 INTER = 2304             # n of gate (and of up), k of down (full)
 GATE_UP = 2 * INTER      # fused gate_up rows in the FITQ export
-FITQ2_MARKER = 0x46495432  # "FIT2" as int32 == 1179210802
+FITQ2_MARKER = 0x46495451  # "FITQ" as int32 == 1179210833 == exl3._FITQ_MARKER
 # FITQ 2.0 code -> U32 words per 16x16 tile (hook: int16 words 24/28/32/40/48/56/64)
 CODE_W = {"fq1p5": 12, "fq1p75": 14, "fq2": 16, "fq2p5": 20, "fq3": 24, "fq3p5": 28, "fq4": 32}
 WORDS_TO_CODE = {2 * w: c for c, w in CODE_W.items()}
@@ -251,7 +251,7 @@ def convert_layer(layer: int, weight_map: dict, sources: Sources, tables: dict[s
     tensors.sort(key=lambda t: t[0])
     out_name = f"fitq2-L{layer:02d}.safetensors"
     payload = write_safetensors(out_dir / out_name, tensors,
-                                {"format_src": "fitq-2.0", "container": "fitq2-option-a", "layer": layer})
+                                {"format_src": "fitq-2.0", "container": "fitq2-option-a", "layer": str(layer)})  # safetensors: string values only
     return {"shard": out_name, "layer": layer, "experts": 384, "payload": payload,
             "sha256_streams": h_in.hexdigest(), "mean_bpw": round(bpw_sum / 384, 3), "codes": dict(code_hist)}
 
