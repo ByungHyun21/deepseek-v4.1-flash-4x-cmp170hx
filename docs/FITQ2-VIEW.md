@@ -20,7 +20,7 @@ consumes the EXL3-style container that the TP4 hook (`/opt/a4nx-tp4/a4nx_tp4_hoo
 | `layers.L.ffn.experts.M.gate_up.streams` `U32 [320, 288, W]`, `…down.streams` `U32 [144, 320, W]` | `…experts.M.w1.trellis` / `w3.trellis` `I16 [320, 144, 2W]` (gate/up tiles split), `w2.trellis` `I16 [144, 320, 2W]` |
 | `s_row` `F32 [n]`, `out_signs` `U32 [n/32]` | `wN.svh` `F32 [n]` = `s_row * out_signs` |
 | `LL.in.ffn.experts.gate_up.signs` (per layer), `LL.in.ffn.experts.M.down.signs` (per expert), `U32 [k/32]` | `w1/w3.suh` `F16 [5120]`, `w2.suh` `F16 [2304]` = `±1` from the sign bits |
-| per-tensor code `fq1p5…fq3p5` | `wN.a4nx` `I32 []` = `0x46495451` (`exl3._FITQ_MARKER`, 1179210833); the hook maps `2W` → code (24/28/32/40/48/56/64 int16 words) |
+| per-tensor code `fq1p5…fq4` | `wN.a4nx` `I32 []` = `0x46495432` ("FIT2", `exl3._FITQ2_MARKER` 1179210802 in the Wave 10 image); the image's hook maps `2W` → code id (24/28/32/40/48/56/64 int16 words, `FITQ2_WORDS_TO_CODE_ID`) |
 
 The container math matches `fitq/FORMAT.md` and the kernel source shipped in the image
 (`/opt/a4nx-src/vendor/csrc/moe_prefill.cu`): the spec unrotates with
@@ -48,6 +48,18 @@ Phase 1 can be re-run for a subset (`--layers 3,4`); the index merges. Only shar
 the HF repository are needed (routed experts and their sign tables); the dense, drafter,
 vision and Engram shards of that repository are not used.
 
+The view's `quantization_config` (in `config.json` and `quantization_config.json`) lists the
+40 layers in `fitq2_expert_layers`, the key the Wave 10 image's `exl3.py` reads before it
+allocates parameters: FITQ 2.0 layers keep an FP32 `svh` and bypass the uniform-rate and
+`K_words % 8` rules of the older A4NX / FITQ 1.0 path (which cannot represent the `fq1p75`
+code, 28 words).
+
+**Do not bind the repository's thin-layer copies over the Wave 10 image.** The plan's
+`bind_inputs` still list the December 2–23 sources under `docker/`; 25 of them differ from the
+files baked into the image (`exl3.py`, `a4nx_tp4_hook.py`, the `_a4nx_tp4_*` kernels and the
+dispatch table among them). Binding them downgrades the loader to the pre-FITQ-2.0 code, which
+rejects the mixed-rate experts (`EXL3 trellis K_words not multiple of 8`). `serve.py` therefore
+runs with those binds removed from `config/served.json`; the 52 identical ones are kept.
 Phase 2 hard-links the six official shards that hold no main routed experts or Engram
 tensors (`model-00001/00002/00043–00046`), extracts the non-routed tensors of the 40 mixed
 shards (`model-00003…00042`) into `official-*.safetensors`, skips the two Engram shards
