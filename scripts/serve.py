@@ -182,11 +182,13 @@ def launch(plan, settings, small, nodes, *, run=False):
         if mount['source'] == '${ADAPTER_ROOT}' and not adapter:
             continue
         path = Path(Template(mount['source']).substitute(paths))
-        if mount['mode'] == 'rw' and run:
+        # File overlays in the plan carry no `mode`; only the cache mounts are writable.
+        mode = mount.get('mode', 'ro')
+        if mode == 'rw' and run:
             path.mkdir(parents=True, exist_ok=True)
         if ',' in str(path):
             raise ValueError('Docker bind paths must be free of commas')
-        args.extend(('--mount', f'type=bind,src={path},dst={dest}' + (',readonly' if mount['mode'] == 'ro' else '')))
+        args.extend(('--mount', f'type=bind,src={path},dst={dest}' + (',readonly' if mode == 'ro' else '')))
     for key, value in env.items():
         args.extend(('--env', f'{key}={value}'))
     return [*args, '--entrypoint', 'vllm', image, 'serve', *cmd]
