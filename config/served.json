@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-29T09:57:30Z",
+  "promoted_utc": "2026-12-29T17:23:46Z",
   "served_as_of": "2026-12-29",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:bc6e1c20cfb6420738c004ae9659d28be19640689f4056ac79a3de1c2715fe9a",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:aecfc583b1318a5c255e9dcf8c44ae31668f8f685750f7b779adc497e859397b",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,7 +42,7 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4953965
+    "gpu_tokens": 5530832
   },
   "served_names": [
     "deepseek-v4.1-flash-1214",
@@ -248,7 +248,7 @@
     "VLLM_DSV41_PREFILL_CAND_COMPACT": "1",
     "VLLM_DSV41_ADAPTIVE_VERIFY_FORCE_FILE": "/run/dsv41-avcal/force",
     "VLLM_DSV41_ADAPTIVE_VERIFY_COSTS_DIR": "/var/lib/dsv41-avcal",
-    "VLLM_DSV41_AVCAL_PROFILE_KEY": "80cd2a8175c5fcfdfeed20f2520e78241abcc62dc637f0258319337405db5079",
+    "VLLM_DSV41_AVCAL_PROFILE_KEY": "242c4b8346a204d6a238d92b5ae19b5da096f04fba5d0b4c195c120abd1b2825",
     "A4NX_SHARED_ROT1024": "1",
     "VLLM_DSV41_DEQUANT_K_ONE_PASS": "1",
     "VLLM_DSV41_MHC_OZAKI3": "1",
@@ -292,7 +292,17 @@
     "VLLM_DSV41_TRUE_RING_INT8_CHUNKED_MAX_ROWS": "1024",
     "VLLM_DSV41_P2P_ALLGATHER_CHUNKED_MAX_BYTES": "524288",
     "DSV41_COUPLED_GUMBEL": "1",
-    "DSV41_COUPLED_GUMBEL_DRAFT_TEMP_SCALE": "0.70"
+    "DSV41_COUPLED_GUMBEL_DRAFT_TEMP_SCALE": "0.70",
+    "A4NX_SHARE_VLLM_WORKSPACE": "1",
+    "DSV41_BOUNDED_CAND_MASK": "1",
+    "DSV41_MIXED_CAND_DECODE": "1",
+    "DSV41_VERIFY_IDX_KREUSE": "0",
+    "DSV41_VERIFY_IDX_KREUSE_COMPACT": "0",
+    "DSV41_ENGRAM_SLACKTIER": "0",
+    "DSV41_KV_SCHED_FASTPATH": "1",
+    "DSV41_KV_STORE_PACER": "1",
+    "DSV41_KV_FS_LOAD_STRIPES": "4",
+    "DSV41_WAVE_B1_WARMUP": "1"
   },
   "command": [
     "/model-view",
