@@ -156,9 +156,9 @@ Recent milestones, newest first ([Dockerfile](Dockerfile) · [patches](docs/PATC
 
 ## Progression across served configurations
 
-![DeepSeek serving history from November 16 to December 29, with decode at 1, 4, 8 and 16 streams, time to first token, prefill, GPU KV capacity and KL](docs/img/release-history.svg?v=80f5373f)
+![DeepSeek serving history from November 16 to December 29, with decode at 1, 4, 8 and 16 streams, time to first token, prefill, GPU KV capacity and KL](docs/img/release-history.svg?v=00f95f9c)
 
-Hollow points are legacy cached-code summaries; solid points (Dec 7–29) are fresh-prompt qualifications (`T=1.0, top_p=0.95` from Dec 27 onward). [Wide PNG](docs/img/release-history-wide.png?v=7acc2be4) · [Wide SVG](docs/img/release-history-wide.svg?v=6fe06571) · [Chart inputs](bench/history-chart.json) · [Serving history](docs/HISTORY.md)
+Hollow points are legacy cached-code summaries; solid points (Dec 7–29) are fresh-prompt qualifications (`T=1.0, top_p=0.95` from Dec 27 onward). [Wide PNG](docs/img/release-history-wide.png?v=de4a8ec8) · [Wide SVG](docs/img/release-history-wide.svg?v=75848aa3) · [Chart inputs](bench/history-chart.json) · [Serving history](docs/HISTORY.md)
 
 <!-- sonde-llm:progression:start variant=base -->
 
