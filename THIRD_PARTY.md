@@ -1,8 +1,8 @@
 # Third-party attribution and pins
 
-## Current 1214 FITQ 2.0 Option A Wave 6 stack (2026-12-27)
+## Current 1214 FITQ 2.0 Option A Wave 10 stack (2026-12-28)
 
-The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:ba81f6da7da79d7e458f4db42a165f0b48195f39a68f8b17dfafdcc3fbbdba91`) layers Waves 1–16 and FITQ 2.0 Option A Wave 6 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
+The served image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e2f1d2fdaf0e1906a8e696067663d3d4fdcfd80ee84234dffa51c73f3`) layers Waves 1–16 and FITQ 2.0 Option A Wave 10 on top of the pinned vLLM 0.34.0 / SM80 base stack documented below.
 
 | Input | Revision and role | Licence |
 |---|---|---|
