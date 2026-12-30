@@ -132,11 +132,17 @@ def launch(plan, settings, small, nodes, *, run=False):
     official = Path(paths['OFFICIAL_ROOT'])
     index = 'model.safetensors.index.json'
     view = json.loads((model / index).read_text())['weight_map']
-    inv_path = ROOT / 'config/w6-model/shards.json'
-    if inv_path.exists():
-        files = {r['path']: r['bytes'] for r in json.loads(inv_path.read_text())}
-        if set(view.values()) != files.keys() or any((model / f).stat().st_size != n for f, n in files.items()):
-            raise ValueError('model view differs from the verified W6 shard inventory')
+    inventories = sorted((ROOT / 'config').glob('*-model/shards.json'))
+    if inventories:
+        # A view has to match one of the verified inventories byte for byte (W6: 40 FITQ 2.0
+        # layers; W6N7: L00-L06 native MXFP4 + 33 FITQ 2.0 layers).
+        for inv_path in inventories:
+            files = {r['path']: r['bytes'] for r in json.loads(inv_path.read_text())}
+            if set(view.values()) == files.keys() and all((model / f).stat().st_size == n for f, n in files.items()):
+                break
+        else:
+            raise ValueError('model view differs from every verified shard inventory: '
+                             + ', '.join(str(p.relative_to(ROOT)) for p in inventories))
     else:
         missing = [f for f in sorted(set(view.values())) if not (model / f).is_file()]
         if missing:

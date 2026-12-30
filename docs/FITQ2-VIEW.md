@@ -96,6 +96,42 @@ Then point the launch plan at it: `MODEL_ROOT=<view>`, `OFFICIAL_ROOT=<official 
 and on four equal 80 GiB cards unset `VLLM_EXL3_MOE_TP_SMALL_CARD` and set
 `VLLM_MXFP4_MOE_CAPMAP=0` (see [REPRODUCING.md](REPRODUCING.md)).
 
+## Keeping some expert layers native (hybrid view)
+
+Phase 2 takes the FITQ 2.0 layer set from `fitq2-experts.index.json`, whatever it is. Layers
+missing from it keep their official MXFP4 routed experts, which the image loads through
+Marlin: `/opt/dsv41/tools/patch_vllm_a4nx.py` routes every layer listed in
+`quantization_config.source_expert_layers` to `Mxfp4Config().get_quant_method()` and only
+the rest go through the FITQ 2.0 hook. The view lists the two sets in
+`fitq2_expert_layers` / `source_expert_layers`, the index metadata in `mxfp4_layers` /
+`a4nx_layers`. The official checkpoint is one routed layer per shard (`model-00003…00042`),
+so a native layer is a whole-shard hard link and costs no extraction.
+
+```sh
+# existing all-FITQ view as the source of the FITQ layers; L00-L06 become native MXFP4
+mkdir -p /data/deepseek/model-view-w6n7
+for L in $(seq 7 39); do ln /data/deepseek/model-view/fitq2-L$(printf %02d $L).safetensors /data/deepseek/model-view-w6n7/; done
+# fitq2-experts.index.json / .report.json filtered to layers 7..39 (phase A output of that view)
+python3 scripts/assemble_fitq2_view.py official --official-dir /data/deepseek/DeepSeek-V4.1-Flash-1214 \
+  --out-dir /data/deepseek/model-view-w6n7 --native-layers 0,1,2,3,4,5,6 --reuse-from /data/deepseek/model-view
+```
+
+`--reuse-from` hard-links the `official-*.safetensors` of an earlier all-FITQ view for every
+shard without a native layer (same keep set, byte-identical). `serve.py` accepts a view that
+matches any `config/*-model/shards.json`; add one for the new view.
+
+Two things are needed to serve a hybrid on the AB1 image. `serve.py` forces
+`VLLM_MXFP4_MOE_CAPMAP=0` on four equal cards (stock uniform TP4), and the image's
+`dsv41_mxfp4_v2_runtime.finish_capmapped_load` prints `layer._mxfp4_tp_shard`, which only
+the capmap path sets — every native layer dies at load with `AttributeError`. The plan binds
+`docker/front-tail/piecewise/dsv41_mxfp4_v2_runtime.py` over it (that print reads the
+attribute with a default; nothing else changes).
+
+Measured on 4 × 80 GiB CMP 170HX (2026-12-30, base-only profile): seven native layers load
+on all four ranks (`MXFP4_V2_LAYER L0…L6 shard=None`), weights grow 5.5 GiB per card and the
+GPU KV pool halves, 7,900,073 → 4,100,563 tok. It did not change the Korean failures that
+motivated it (see [REENCODE-KO.md](REENCODE-KO.md)), so the all-FITQ view stays the default.
+
 ## Checks performed by the converter
 
 - Every `streams` tensor is `U32` with the expected tile grid, and its `W` matches the
@@ -129,3 +165,8 @@ live-KL table cannot be reproduced here. What was checked instead:
 
 The checkpoint's `3.25 bpw` is an average over adaptive per-tensor codes (`fq1p5…fq4`);
 layer 0 averages 1.64 bpw. Quality is the author's `fitq eval` result (pooled KL `0.0090`).
+The allocation is depth-graded — layer averages 1.64 / 1.93 / 1.98 / 2.35 / 2.38 / 2.51 /
+2.84 bpw for L00–L06, 3.3–3.6 for L09–L35, 3.12 / 3.20 for L36–L37 — and up to three codes
+per layer, so a "3.4 bpw" layer still holds hundreds of experts at 3.0. The bundled
+calibration corpus is 0.66 % Korean characters; what that leaves out, and how to re-encode
+for Korean, is in [REENCODE-KO.md](REENCODE-KO.md).

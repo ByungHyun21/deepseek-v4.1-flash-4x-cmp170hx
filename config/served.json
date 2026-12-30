@@ -445,6 +445,11 @@
       "mode": "ro",
       "sha256": "2b98cff400d220ff4367ecbd35098b261bcb339f487af5b001df9e5a0262e689"
     },
+    "/usr/local/lib/python3.12/dist-packages/dsv41_mxfp4_v2_runtime.py": {
+      "source": "${RECIPE_ROOT}/docker/front-tail/piecewise/dsv41_mxfp4_v2_runtime.py",
+      "mode": "ro",
+      "sha256": "aed37de572590c3d302d05cd798b7116dc3b857f101233be64a3731fe548a363"
+    },
     "/usr/local/lib/python3.12/dist-packages/vllm/compilation/breakable_cudagraph.py": {
       "source": "${RECIPE_ROOT}/docker/front-tail/piecewise/vllm/compilation/breakable_cudagraph.py",
       "mode": "ro",

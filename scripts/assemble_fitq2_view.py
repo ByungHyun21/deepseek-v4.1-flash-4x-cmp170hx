@@ -24,8 +24,13 @@ Two phases, run in order:
 
   experts   --fitq2-dir DIR --out-dir VIEW [--layers 0,1,2] [--limit N]
             [--free-shards] [--resume]                      (one shard per layer)
-  official  --official-dir DIR --out-dir VIEW
+  official  --official-dir DIR --out-dir VIEW [--native-layers 0,1,2] [--reuse-from VIEW]
   plan      --official-index FILE   (no files needed; prints the phase-B plan)
+
+Routed experts of the layers missing from the FITQ 2.0 index stay in the view as
+native MXFP4 from the official checkpoint (`source_expert_layers`): the image's
+loader routes them through Marlin (`/opt/dsv41/tools/patch_vllm_a4nx.py`) and
+only the listed layers go through the FITQ 2.0 hook.
 
 The view is a second full copy of the routed experts (about 204 GiB). When the
 official checkpoint leaves no room for both, `experts --free-shards --resume`
@@ -432,45 +437,72 @@ def phase_official(args) -> None:
     official, out = Path(args.official_dir), Path(args.out_dir)
     expert_index = json.loads((out / "fitq2-experts.index.json").read_text())["weight_map"]
     fitq2_layers = sorted({int(re.match(r"layers\.(\d+)\.", k)[1]) for k in expert_index})
-    if fitq2_layers != list(range(40)):
-        raise ValueError(f"phase A produced layers {fitq2_layers[:3]}..{fitq2_layers[-3:]} (expected 0..39)")
+    native = sorted(set(range(40)) - set(fitq2_layers))
+    if args.native_layers is not None:
+        want = sorted(int(x) for x in args.native_layers.split(","))
+        if want != native:
+            raise ValueError(f"--native-layers {want} but the FITQ 2.0 index leaves {native}")
+    missing = sorted(s for s in set(expert_index.values()) if not (out / s).is_file())
+    if missing:
+        raise FileNotFoundError(f"phase A shards missing from the view: {missing[:3]}")
+    reuse = Path(args.reuse_from) if args.reuse_from else None
     weights = json.loads((official / INDEX).read_text())["weight_map"]
     grouped: dict[str, list[str]] = defaultdict(list)
     for k, name in weights.items():
         if not re.fullmatch(r"model-\d{5}-of-\d{5}\.safetensors", name):
             raise ValueError(f"unexpected official shard name {name}")
         grouped[name].append(k)
+
+    def native_expert_layer(k: str) -> int | None:
+        lid = layer_of_routed(k)
+        return lid if lid in native else None
+
     output, payload, linked, extracted = dict(expert_index), 0, [], []
+    native_payload, native_seen = 0, set()
     for name in sorted(grouped):
         keys = grouped[name]
         header, start = read_header(official / name)
         if set(header) - {"__metadata__"} != set(keys):
             raise ValueError(f"{name}: index/header mismatch")
-        keep = [k for k in keys if layer_of_routed(k) is None and not ENGRAM_RE.match(k)]
+        keep = [k for k in keys if (layer_of_routed(k) is None and not ENGRAM_RE.match(k))
+                or native_expert_layer(k) is not None]
         dropped = len(keys) - len(keep)
         dest = out / ("official-" + name)
         if not keep:
-            log(f"skip {name}: {dropped} tensors (engram only)")
+            log(f"skip {name}: {dropped} tensors (engram / quantized experts only)")
             continue
-        if not dropped:
-            os.link(official / name, dest)
+        if (reuse is not None and (reuse / dest.name).is_file()
+                and not any(native_expert_layer(k) is not None for k in keys)):
+            # Same keep set as the earlier view, so its extraction is byte-identical.
+            os.link(reuse / dest.name, dest)
+            payload += dest.stat().st_size - read_header(dest)[1]
             linked.append(name)
+        elif not dropped:
+            os.link(official / name, dest)
             payload += (official / name).stat().st_size - start
+            linked.append(name)
         else:
             payload += extract(official / name, header, start, keep, dest)
             extracted.append((name, dropped))
         for k in keep:
             output[k] = dest.name
+            lid = native_expert_layer(k)
+            if lid is not None:
+                native_seen.add(lid)
+                a, b = header[k]["data_offsets"]
+                native_payload += b - a
         log(f"{dest.name}: {len(keep)} kept, {dropped} dropped")
-    tags = {str(i): "fitq2" for i in range(40)}
+    if native_seen != set(native):
+        raise ValueError(f"official checkpoint has no routed experts for layers {sorted(set(native) - native_seen)}")
+    tags = {str(i): "fitq2" for i in fitq2_layers}
     metadata = {
         "total_size": payload,
-        "dsv41_hybrid": "fitq2-1214-w6: 40 FITQ2 3.25bpw + official FP8/MTP",
-        "mxfp4_layers": [],
-        "a4nx_layers": list(range(40)),
+        "dsv41_hybrid": f"fitq2-1214: {len(fitq2_layers)} FITQ2 + {len(native)} native MXFP4 + official FP8/MTP",
+        "mxfp4_layers": native,
+        "a4nx_layers": fitq2_layers,
     }
     (out / INDEX).write_text(json.dumps({"metadata": metadata, "weight_map": output}, indent=1) + "\n")
-    block = exl3_block([], tags, list(range(40)))
+    block = exl3_block(native, tags, fitq2_layers)
     config = json.loads((official / "config.json").read_text())
     config["quantization_config"] = block
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
@@ -481,7 +513,8 @@ def phase_official(args) -> None:
     if (official / "LICENSE").is_file():
         os.link(official / "LICENSE", out / "LICENSE")
     log(f"view complete: {len(output)} tensors -> {len(set(output.values()))} files; "
-        f"linked {len(linked)} whole shards, extracted {len(extracted)} mixed shards")
+        f"linked {len(linked)} shards, extracted {len(extracted)} mixed shards; "
+        f"FITQ 2.0 layers {len(fitq2_layers)}, native MXFP4 layers {native} ({native_payload / 2**30:.1f} GiB)")
 
 
 def phase_plan(args) -> None:
@@ -512,6 +545,11 @@ def main() -> None:
     o = sub.add_parser("official")
     o.add_argument("--official-dir", required=True)
     o.add_argument("--out-dir", required=True)
+    o.add_argument("--native-layers", default=None,
+                   help="comma list of layer ids that must stay native MXFP4 (default: whatever the "
+                        "FITQ 2.0 index leaves out; given, it has to match that set)")
+    o.add_argument("--reuse-from", default=None,
+                   help="earlier view whose official-*.safetensors are hardlinked instead of extracted again")
     o.set_defaults(fn=phase_official)
     pl = sub.add_parser("plan")
     pl.add_argument("--official-index", required=True)
