@@ -1,43 +1,43 @@
 [
  {
   "path": "fitq2-L00.safetensors",
-  "bytes": 2815299184
+  "bytes": 2815299192
  },
  {
   "path": "fitq2-L01.safetensors",
-  "bytes": 3304116384
+  "bytes": 3304116392
  },
  {
   "path": "fitq2-L02.safetensors",
-  "bytes": 3382636760
+  "bytes": 3382636768
  },
  {
   "path": "fitq2-L03.safetensors",
-  "bytes": 4012274336
+  "bytes": 4012274344
  },
  {
   "path": "fitq2-L04.safetensors",
-  "bytes": 4071994072
+  "bytes": 4071994080
  },
  {
   "path": "fitq2-L05.safetensors",
-  "bytes": 4280644384
+  "bytes": 4280644392
  },
  {
   "path": "fitq2-L06.safetensors",
-  "bytes": 4844663904
+  "bytes": 4844663912
  },
  {
   "path": "fitq2-L07.safetensors",
-  "bytes": 5323158824
+  "bytes": 5323158832
  },
  {
   "path": "fitq2-L08.safetensors",
-  "bytes": 5773637032
+  "bytes": 5773637040
  },
  {
   "path": "fitq2-L09.safetensors",
-  "bytes": 5890864608
+  "bytes": 5890864616
  },
  {
   "path": "fitq2-L10.safetensors",

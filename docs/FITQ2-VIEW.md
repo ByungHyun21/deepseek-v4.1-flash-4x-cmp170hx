@@ -1,6 +1,8 @@
 # Assembling the FITQ 2.0 `3.25 bpw` Wave 10 model view
 
-The FITQ 2.0 Option A Wave 10 image (`ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e…`)
+The FITQ 2.0 Option A images (Wave 10 `ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e…`,
+and the 2026-12-29 AB1 image `sha256:aecfc583…`, which carries the same loader markers
+`_FITQ2_MARKER`, `FITQ2_WORDS_TO_CODE_ID` and `fitq2_expert_layers` in `/opt/a4nx-tp4/a4nx_tp4_hook.py`)
 loads one directory at `/model-view`. That directory is a hybrid: the 40 routed expert
 layers come from `AdrienBrault/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw`, everything else
 (attention, shared experts, lm_head, vision, DSpark drafter) from the official
@@ -48,6 +50,24 @@ Phase 1 can be re-run for a subset (`--layers 3,4`); the index merges. Only shar
 the HF repository are needed (routed experts and their sign tables); the dense, drafter,
 vision and Engram shards of that repository are not used.
 
+The view is a second copy of the 204 GiB of experts. When the official checkpoint leaves
+no room for both on one volume, convert in place:
+
+```sh
+python3 scripts/assemble_fitq2_view.py experts --free-shards --resume \
+  --fitq2-dir /data/DeepSeek-V4.1-Flash-1214-FITQ2-3.25bpw --out-dir /data/deepseek/model-view
+```
+
+Each `model-000NN-of-00065.safetensors` (NN 4–55) is unlinked as soon as every layer with a
+tensor in it has been converted — after that layer's own checks passed and after the index
+and report were written, so a killed run resumes with the layers that are still missing and
+never loses track of a deleted shard. Peak use is the source plus the first five layer
+outputs (about 18 GiB), since the first shard becomes free after layer 4. The HF layout is
+layer-major (52 shards for 40 layers, 1–3 shards per layer, no shard spans more than two
+layers), so the peak never approaches both copies. The small files (index, manifest, config)
+are kept. Sign tables are read per layer for this reason; rebuilding from the HF layout
+after an in-place conversion means downloading the 52 shards again.
+
 The view's `quantization_config` (in `config.json` and `quantization_config.json`) lists the
 40 layers in `fitq2_expert_layers`, the key the Wave 10 image's `exl3.py` reads before it
 allocates parameters: FITQ 2.0 layers keep an FP32 `svh` and bypass the uniform-rate and
@@ -60,6 +80,10 @@ files baked into the image (`exl3.py`, `a4nx_tp4_hook.py`, the `_a4nx_tp4_*` ker
 dispatch table among them). Binding them downgrades the loader to the pre-FITQ-2.0 code, which
 rejects the mixed-rate experts (`EXL3 trellis K_words not multiple of 8`). `serve.py` therefore
 runs with those binds removed from `config/served.json`; the 52 identical ones are kept.
+Repeat the comparison for every new image before launching (`docker run --rm --entrypoint
+sha256sum <image> <bound paths>` against the repository copies): after the AB1 merge three
+more binds differ from the image (`dsv41_indexer_sparse.py`, `deepseek_v41/compressor.py`,
+`v1/core/sched/utils.py`) and are dropped as well, leaving 49.
 Phase 2 hard-links the six official shards that hold no main routed experts or Engram
 tensors (`model-00001/00002/00043–00046`), extracts the non-routed tensors of the 40 mixed
 shards (`model-00003…00042`) into `official-*.safetensors`, skips the two Engram shards

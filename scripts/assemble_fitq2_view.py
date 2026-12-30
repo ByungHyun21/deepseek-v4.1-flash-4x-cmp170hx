@@ -133,7 +133,11 @@ def split_gate_up(raw: bytes, w_bytes: int) -> tuple[bytes, bytes]:
 
 
 def write_safetensors(path: Path, tensors: list[tuple[str, str, list[int], bytes]], metadata: dict) -> None:
-    """tensors in given order; header padded to 8 bytes."""
+    """tensors in given order; header padded to 8 bytes.
+
+    Written to `<path>.partial` and renamed into place, so a run that dies mid-layer
+    (full disk, kill) never leaves a truncated shard under the final name, and a
+    layer can be converted again without deleting its output first."""
     header, offset = {}, 0
     for name, dtype, shape, data in tensors:
         header[name] = {"dtype": dtype, "shape": shape, "data_offsets": [offset, offset + len(data)]}
@@ -141,10 +145,12 @@ def write_safetensors(path: Path, tensors: list[tuple[str, str, list[int], bytes
     header["__metadata__"] = {"format": "pt", **metadata}
     raw = json.dumps(header, separators=(",", ":")).encode()
     raw += b" " * (-len(raw) % 8)
-    with path.open("xb") as out:
+    partial = path.with_name(path.name + ".partial")
+    with partial.open("wb") as out:
         out.write(struct.pack("<Q", len(raw)) + raw)
         for _, _, _, data in tensors:
             out.write(data)
+    os.replace(partial, path)
     return offset
 
 
@@ -182,11 +188,13 @@ class SignTables:
         return self.tables[name]
 
 
-def free_shards(fitq2: Path, weight_map: dict, converted: set[int]) -> list[str]:
+def free_shards(fitq2: Path, weight_map: dict, converted: set[int], sources: "Sources") -> list[str]:
     """Unlink the FITQ 2.0 shards in which every tensor belongs to a converted layer.
 
     A shard holding anything but routed-expert tensors is never freed, and
-    neither are files outside `EXPERT_SHARDS` (index, manifest, config)."""
+    neither are files outside `EXPERT_SHARDS` (index, manifest, config). The
+    reader's handle is closed first: an unlinked file that is still open keeps
+    its blocks until the process exits, which would defeat the whole point."""
     by_shard: dict[str, set[int]] = defaultdict(set)
     for name, shard in weight_map.items():
         m = SHARD_RE.fullmatch(shard)
@@ -197,6 +205,7 @@ def free_shards(fitq2: Path, weight_map: dict, converted: set[int]) -> list[str]
     for shard, layers in sorted(by_shard.items()):
         path = fitq2 / shard
         if path.is_file() and -1 not in layers and layers <= converted:
+            sources.release(shard)
             path.unlink()
             freed.append(shard)
     return freed
@@ -225,6 +234,11 @@ class Sources:
         for f, _, _ in self.open.values():
             f.close()
         self.open.clear()
+
+    def release(self, shard: str) -> None:
+        """Drop the handle of a shard that is about to be unlinked."""
+        if shard in self.open:
+            self.open.pop(shard)[0].close()
 
 
 def convert_layer(layer: int, weight_map: dict, sources: Sources, tables: dict[str, bytes],
@@ -344,7 +358,7 @@ def phase_experts(args) -> None:
             if args.free_shards:
                 # Persist before the unlink: a crash never leaves a deleted shard unaccounted for.
                 write_state()
-                for shard in free_shards(fitq2, weight_map, {r["layer"] for r in report}):
+                for shard in free_shards(fitq2, weight_map, {r["layer"] for r in report}, sources):
                     log(f"freed {shard}")
     finally:
         sources.close()

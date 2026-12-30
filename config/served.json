@@ -523,11 +523,6 @@
       "mode": "ro",
       "sha256": "6ea0b54469fff84aeab48c62dfe0db2daac8a345a9a8d624c77f5b3263047ca8"
     },
-    "/usr/local/lib/python3.12/dist-packages/vllm/models/deepseek_v41/compressor.py": {
-      "source": "${RECIPE_ROOT}/docker/front-tail/kv-offload/vllm/models/deepseek_v41/compressor.py",
-      "mode": "ro",
-      "sha256": "ee79238ba1fe00665ebb871424b3940278fbc4e838947896e9c15aed0f94892e"
-    },
     "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py": {
       "source": "${RECIPE_ROOT}/docker/front-tail/c16/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py",
       "mode": "ro",
@@ -554,10 +549,6 @@
     "/opt/indexer-wide/_dsv41_wide_topk_sm80.so": {
       "source": "${RECIPE_ROOT}/docker/depth-levers-r1/stack/_dsv41_wide_topk_sm80.so",
       "sha256": "2ed118ba39ec1c4b4b7a15cd540088151a3a5d5caf8d8a821f0741cc231dd9ae"
-    },
-    "/usr/local/lib/python3.12/dist-packages/dsv41_indexer_sparse.py": {
-      "source": "${RECIPE_ROOT}/docker/depth-levers-r1/stack/dsv41_indexer_sparse.py",
-      "sha256": "453b05d8150e7d7720bc8f1fb5385cbc5c60ee23cef3ad0283c88457224b55af"
     },
     "/usr/local/lib/python3.12/dist-packages/dsv41_wide_topk.py": {
       "source": "${RECIPE_ROOT}/docker/depth-levers-r1/stack/dsv41_wide_topk.py",
@@ -602,10 +593,6 @@
     "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/ring_dma_fix.py": {
       "source": "${RECIPE_ROOT}/docker/depth-levers-r1/ringdma/ring_dma_fix.py",
       "sha256": "c55320fe434456df7c2af2a36503a15d1a0908c16cf387f060403a1aea122cdc"
-    },
-    "/usr/local/lib/python3.12/dist-packages/vllm/v1/core/sched/utils.py": {
-      "source": "${RECIPE_ROOT}/docker/depth-levers-r1/repdetect/sched_utils.py",
-      "sha256": "66d9c61447119d62ec5aca27c9cb9ace1414cf4e86dfb4e403554c58049b4302"
     },
     "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/anthropic/serving.py": {
       "source": "${RECIPE_ROOT}/docker/depth-levers-r1/repdetect/anthropic_serving.py",
