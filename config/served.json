@@ -1,9 +1,9 @@
 {
   "schema": "deepseek-serving-export/1",
   "definition": "front-tail-24-c16-idxshard-512k-api",
-  "promoted_utc": "2026-12-28T12:31:03Z",
-  "served_as_of": "2026-12-28",
-  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:77914f2e2f1d2fdaf0e1906a8e696067663d3d4fdcfd80ee84234dffa51c73f3",
+  "promoted_utc": "2026-12-29T17:23:46Z",
+  "served_as_of": "2026-12-29",
+  "image": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:aecfc583b1318a5c255e9dcf8c44ae31668f8f685750f7b779adc497e859397b",
   "engine": {
     "version": "0.34.0",
     "repository": "https://github.com/vllm-project/vllm",
@@ -42,7 +42,7 @@
       "bytes_per_128_token_block": 233472,
       "tokens": 4709376
     },
-    "gpu_tokens": 4981366
+    "gpu_tokens": 5530832
   },
   "served_names": [
     "local",
@@ -249,7 +249,7 @@
     "VLLM_DSV41_PREFILL_CAND_COMPACT": "1",
     "VLLM_DSV41_ADAPTIVE_VERIFY_FORCE_FILE": "/run/dsv41-avcal/force",
     "VLLM_DSV41_ADAPTIVE_VERIFY_COSTS_DIR": "/var/lib/dsv41-avcal",
-    "VLLM_DSV41_AVCAL_PROFILE_KEY": "b6db6e9061660b29a9c1220d630c3be647dbe60626fd51ce16d1ebe7de533d9b",
+    "VLLM_DSV41_AVCAL_PROFILE_KEY": "242c4b8346a204d6a238d92b5ae19b5da096f04fba5d0b4c195c120abd1b2825",
     "A4NX_SHARED_ROT1024": "1",
     "VLLM_DSV41_DEQUANT_K_ONE_PASS": "1",
     "VLLM_DSV41_MHC_OZAKI3": "1",
@@ -291,7 +291,19 @@
     "DSV41_MHC_FAST_INPLACE": "1",
     "DSV41_MHC_PREFILL_CUTE": "1",
     "VLLM_DSV41_TRUE_RING_INT8_CHUNKED_MAX_ROWS": "1024",
-    "VLLM_DSV41_P2P_ALLGATHER_CHUNKED_MAX_BYTES": "524288"
+    "VLLM_DSV41_P2P_ALLGATHER_CHUNKED_MAX_BYTES": "524288",
+    "DSV41_COUPLED_GUMBEL": "1",
+    "DSV41_COUPLED_GUMBEL_DRAFT_TEMP_SCALE": "0.70",
+    "A4NX_SHARE_VLLM_WORKSPACE": "1",
+    "DSV41_BOUNDED_CAND_MASK": "1",
+    "DSV41_MIXED_CAND_DECODE": "1",
+    "DSV41_VERIFY_IDX_KREUSE": "0",
+    "DSV41_VERIFY_IDX_KREUSE_COMPACT": "0",
+    "DSV41_ENGRAM_SLACKTIER": "0",
+    "DSV41_KV_SCHED_FASTPATH": "1",
+    "DSV41_KV_STORE_PACER": "1",
+    "DSV41_KV_FS_LOAD_STRIPES": "4",
+    "DSV41_WAVE_B1_WARMUP": "1"
   },
   "command": [
     "/model-view",

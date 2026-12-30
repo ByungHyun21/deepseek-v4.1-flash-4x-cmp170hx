@@ -1559,6 +1559,12 @@
       "commit": "9947707210a139c610e923229c65fadac5a1698f",
       "kind": "adapted",
       "what": "Optional rank-1 wo_b -ablit LoRA adapter"
+    },
+    {
+      "author": "ZackO2o",
+      "repo": "https://github.com/ZackO2o/MoNaiZi-170HX",
+      "kind": "inspired",
+      "what": "Coupled stateless Gumbel-Max speculative sampling concept (clean-room Philox4x32-10 implementation)"
     }
   ]
 }
