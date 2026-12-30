@@ -1,0 +1,10 @@
+{
+  "schema": "sonde-llm/publish/v1",
+  "image_id": "sha256:aecfc583b1318a5c255e9dcf8c44ae31668f8f685750f7b779adc497e859397b",
+  "tags": [
+    "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx:2026-12-29-fitq2-ab1",
+    "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx:latest"
+  ],
+  "repo_digest": "ghcr.io/adrienbrault/deepseek-v4.1-flash-4x-cmp170hx@sha256:aecfc583b1318a5c255e9dcf8c44ae31668f8f685750f7b779adc497e859397b",
+  "pushed": true
+}
