@@ -23,7 +23,9 @@ Bring-up record for the FITQ 2.0 `3.25 bpw` AB1 server on 4 × CMP 170HX 80 GiB
   which `scripts/serve.py` validates when present).
 - Service: `systemctl --user start|stop|restart|status dsv41-w6` — runs
   `scripts/serve.py --check` then `--run` (foreground `docker run --rm`), linger is on, so it
-  survives SSH sessions and reboots. Logs: `journalctl --user -u dsv41-w6 -f`.
+  survives SSH sessions and reboots; enabled (`default.target.wants`) so it comes up at boot
+  after polling for 4 GPUs, 12 P2P cells, the docker daemon, and an idle MoNaiZi. Logs:
+  `journalctl --user -u dsv41-w6 -f`.
 - MoNaiZi shares the port and the cards; it runs as a **system** unit with `Restart=always`
   (`monaizi.service`), so switching engines is `sudo systemctl stop monaizi.service` and then
   `systemctl --user start dsv41-w6` (about 8 minutes to health), and back with the reverse.
