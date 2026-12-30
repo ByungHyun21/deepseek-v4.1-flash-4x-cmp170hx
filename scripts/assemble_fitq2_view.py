@@ -22,9 +22,15 @@ scaled by `s_row`; kernel `moe_prefill.cu`: `x * suh` then normalised H128; outp
 
 Two phases, run in order:
 
-  experts   --fitq2-dir DIR --out-dir VIEW [--layers 0,1,2] [--limit N]   (one shard per layer)
+  experts   --fitq2-dir DIR --out-dir VIEW [--layers 0,1,2] [--limit N]
+            [--free-shards] [--resume]                      (one shard per layer)
   official  --official-dir DIR --out-dir VIEW
   plan      --official-index FILE   (no files needed; prints the phase-B plan)
+
+The view is a second full copy of the routed experts (about 204 GiB). When the
+official checkpoint leaves no room for both, `experts --free-shards --resume`
+converts in place: every FITQ 2.0 shard is unlinked as soon as all of its layers
+are converted, and a rerun continues with the layers that are still missing.
 """
 from __future__ import annotations
 
@@ -52,6 +58,9 @@ CHUNK = 64 << 20
 
 ROUTED_RE = re.compile(r"layers\.(\d+)\.ffn\.experts\.")
 ENGRAM_RE = re.compile(r"layers\.(1|14)\.engram\.")
+TABLE_RE = re.compile(r"L(\d+)\.in\.ffn\.experts\.")
+SHARD_RE = re.compile(r"model-(\d{5})-of-(\d{5})\.safetensors")
+EXPERT_SHARDS = (4, 55)  # model-000NN-of-00065.safetensors of the FITQ repo that hold routed experts
 
 
 def log(msg: str) -> None:
@@ -141,29 +150,56 @@ def write_safetensors(path: Path, tensors: list[tuple[str, str, list[int], bytes
 
 # --------------------------------------------------------------------------- phase A
 
-def load_sign_tables(fitq2: Path, weight_map: dict, manifest_n: dict[str, int]) -> dict[str, bytes]:
-    tables: dict[str, bytes] = {}
-    by_shard: dict[str, list[str]] = defaultdict(list)
-    for name in weight_map:
-        if name.endswith(".signs") and name.startswith("L") and ".in.ffn.experts." in name:
-            by_shard[weight_map[name]].append(name)
-    for shard, names in sorted(by_shard.items()):
-        path = fitq2 / shard
-        if not path.is_file():
-            raise FileNotFoundError(f"sign table shard missing: {path}")
-        header, start = read_header(path)
-        with path.open("rb") as f:
-            for name in names:
+class SignTables:
+    """Layer sign tables, read on demand from the FITQ 2.0 shards.
+
+    With `--free-shards` a shard disappears once its layers are converted, so
+    the tables of later layers cannot be collected up front."""
+
+    def __init__(self, fitq2: Path, weight_map: dict, manifest_n: dict[str, int]):
+        self.fitq2, self.weight_map, self.manifest_n = fitq2, weight_map, manifest_n
+        self.headers: dict[str, tuple[dict, int]] = {}
+        self.tables: dict[str, bytes] = {}
+
+    def __getitem__(self, name: str) -> bytes:
+        if name not in self.tables:
+            shard = self.weight_map[name]
+            path = self.fitq2 / shard
+            if shard not in self.headers:
+                if not path.is_file():
+                    raise FileNotFoundError(f"sign table shard missing: {path}")
+                self.headers[shard] = read_header(path)
+            header, start = self.headers[shard]
+            with path.open("rb") as f:
                 raw = read_tensor(f, header, start, name)
-                n = manifest_n.get(name)
-                if n is not None:  # unused high bits must be zero (FORMAT.md `signs`)
-                    words = sign_words(raw, n)
-                    used = n - 32 * (len(words) - 1)
-                    if used <= 0 or used > 32 or words[-1] >> used:
-                        raise ValueError(f"{name}: bad trailing bits for n={n}")
-                tables[name] = raw
-    log(f"sign tables: {len(tables)} from {len(by_shard)} shards")
-    return tables
+            n = self.manifest_n.get(name)
+            if n is not None:  # unused high bits must be zero (FORMAT.md `signs`)
+                words = sign_words(raw, n)
+                used = n - 32 * (len(words) - 1)
+                if used <= 0 or used > 32 or words[-1] >> used:
+                    raise ValueError(f"{name}: bad trailing bits for n={n}")
+            self.tables[name] = raw
+        return self.tables[name]
+
+
+def free_shards(fitq2: Path, weight_map: dict, converted: set[int]) -> list[str]:
+    """Unlink the FITQ 2.0 shards in which every tensor belongs to a converted layer.
+
+    A shard holding anything but routed-expert tensors is never freed, and
+    neither are files outside `EXPERT_SHARDS` (index, manifest, config)."""
+    by_shard: dict[str, set[int]] = defaultdict(set)
+    for name, shard in weight_map.items():
+        m = SHARD_RE.fullmatch(shard)
+        routed = ROUTED_RE.match(name) or TABLE_RE.match(name)
+        if m and EXPERT_SHARDS[0] <= int(m.group(1)) <= EXPERT_SHARDS[1]:
+            by_shard[shard].add(int(routed.group(1)) if routed else -1)
+    freed = []
+    for shard, layers in sorted(by_shard.items()):
+        path = fitq2 / shard
+        if path.is_file() and -1 not in layers and layers <= converted:
+            path.unlink()
+            freed.append(shard)
+    return freed
 
 
 class Sources:
@@ -273,18 +309,31 @@ def phase_experts(args) -> None:
     layers = [int(x) for x in args.layers.split(",")] if args.layers else list(range(40))
     if args.limit:
         layers = layers[:args.limit]
-    tables = load_sign_tables(fitq2, weight_map, manifest_n)
+    tables = SignTables(fitq2, weight_map, manifest_n)
     sources = Sources(fitq2)
     # Partial runs (--layers) merge into an existing index/report so phases can be resumed.
     prev_index = out / "fitq2-experts.index.json"
     prev_report = out / "fitq2-experts.report.json"
     weight_out = json.loads(prev_index.read_text())["weight_map"] if prev_index.is_file() else {}
     report = json.loads(prev_report.read_text())["shards"] if prev_report.is_file() else []
-    report = [r for r in report if r["layer"] not in layers]
+    converted = {r["layer"]: r for r in report}
+    pending = [layer for layer in layers
+               if not (args.resume and layer in converted and (out / converted[layer]["shard"]).is_file())]
+    report = [r for r in report if r["layer"] not in pending]
     t0 = time.time()
+
+    def write_state() -> None:
+        report.sort(key=lambda r: r["layer"])
+        (out / "fitq2-experts.index.json").write_text(json.dumps({"weight_map": weight_out}, indent=0) + "\n")
+        (out / "fitq2-experts.report.json").write_text(json.dumps(
+            {"source": str(fitq2), "shards": report, "tensors": len(weight_out)}, indent=1) + "\n")
+
     try:
         for n, layer in enumerate(layers, 1):
             t = time.time()
+            if layer not in pending:
+                log(f"[{n}/{len(layers)}] L{layer:02d}: already converted, skipping")
+                continue
             r = convert_layer(layer, weight_map, sources, tables, manifest_codes, manifest_units, out)
             for name in read_header(out / r["shard"])[0]:
                 if name != "__metadata__":
@@ -292,12 +341,14 @@ def phase_experts(args) -> None:
             report.append(r)
             log(f"[{n}/{len(layers)}] {r['shard']}: {r['payload'] / 2**30:.2f} GiB "
                 f"{r['mean_bpw']} bpw {r['codes']} {time.time() - t:.0f}s")
+            if args.free_shards:
+                # Persist before the unlink: a crash never leaves a deleted shard unaccounted for.
+                write_state()
+                for shard in free_shards(fitq2, weight_map, {r["layer"] for r in report}):
+                    log(f"freed {shard}")
     finally:
         sources.close()
-    report.sort(key=lambda r: r["layer"])
-    (out / "fitq2-experts.index.json").write_text(json.dumps({"weight_map": weight_out}, indent=0) + "\n")
-    (out / "fitq2-experts.report.json").write_text(json.dumps(
-        {"source": str(fitq2), "shards": report, "tensors": len(weight_out)}, indent=1) + "\n")
+    write_state()
     log(f"done: {len(layers)} layers, {len(weight_out)} tensors in index, {time.time() - t0:.0f}s")
 
 
@@ -439,6 +490,10 @@ def main() -> None:
     e.add_argument("--out-dir", required=True)
     e.add_argument("--layers", default="", help="comma list of layer ids (default: all 40)")
     e.add_argument("--limit", type=int, default=0)
+    e.add_argument("--free-shards", action="store_true",
+                   help="unlink each FITQ 2.0 shard once every layer in it is converted")
+    e.add_argument("--resume", action="store_true",
+                   help="skip layers whose output shard and index entries already exist")
     e.set_defaults(fn=phase_experts)
     o = sub.add_parser("official")
     o.add_argument("--official-dir", required=True)
